@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/db";
 import { LABEL_TYPE, type TypeEntite } from "@/types/entites";
+import EntiteCliquable from "@/components/entite/EntiteCliquable";
 
 const TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "pouvoir", "objet", "espece", "axiome"];
 
@@ -50,9 +51,15 @@ export default function Recherche() {
           <div className="titre-h2">Entités</div>
           <div className="liste-simple" style={{ marginBottom: 16 }}>
             {entitesTrouvees.map((e) => (
-              <div key={e.id} className="carte-ui" style={{ cursor: "pointer" }} onClick={() => navigate(`/fiche/${e.id}`)}>
+              <EntiteCliquable
+                key={e.id}
+                entite={e}
+                className="carte-ui"
+                style={{ cursor: "pointer" }}
+                onClic={() => navigate(`/fiche/${e.id}`)}
+              >
                 {e.nom} <span className="texte-att">— {LABEL_TYPE[e.type]}</span>
-              </div>
+              </EntiteCliquable>
             ))}
             {entitesTrouvees.length === 0 && <div className="texte-att">Aucune entité.</div>}
           </div>

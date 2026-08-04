@@ -122,6 +122,22 @@
   padding-top: calc(16px + env(safe-area-inset-top));
 }
 
+.feuille-basse {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 61;
+  background: var(--fond-eleve);
+  border-top: 1px solid var(--bordure);
+  border-radius: var(--rayon) var(--rayon) 0 0;
+  padding: 16px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: var(--ombre);
+}
+
 .overlay-plein {
   position: fixed;
   inset: 0;

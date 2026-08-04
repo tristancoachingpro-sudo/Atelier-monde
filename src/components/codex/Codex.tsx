@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/db";
 import { LABEL_TYPE, type TypeEntite } from "@/types/entites";
+import EntiteCliquable from "@/components/entite/EntiteCliquable";
 
 const TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "pouvoir", "objet", "espece", "axiome"];
 
@@ -34,10 +35,16 @@ export default function Codex() {
         {filtrees
           .sort((a, b) => a.nom.localeCompare(b.nom))
           .map((e) => (
-            <div key={e.id} className="carte-ui ligne-entre" style={{ cursor: "pointer" }} onClick={() => navigate(`/codex/${e.id}`)}>
+            <EntiteCliquable
+              key={e.id}
+              entite={e}
+              className="carte-ui ligne-entre"
+              style={{ cursor: "pointer" }}
+              onClic={() => navigate(`/codex/${e.id}`)}
+            >
               <span>{e.nom}</span>
               <span className="texte-att">{LABEL_TYPE[e.type]}</span>
-            </div>
+            </EntiteCliquable>
           ))}
         {filtrees.length === 0 && <div className="texte-att">Rien pour l'instant.</div>}
       </div>

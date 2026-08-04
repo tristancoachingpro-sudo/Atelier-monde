@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/db";
-import { LABEL_TYPE, TEMPLATES } from "@/types/entites";
+import { LABEL_TYPE } from "@/types/entites";
 import { texteAuDate } from "@/types/champs";
 import { ambianceEffective } from "@/lib/ambiance";
 import type { Ambiance } from "@/types/ambiances";
 import { positionActuelle } from "@/lib/position";
 import { backlinksPour, type Backlink } from "@/lib/scenes";
+import type { SectionDefinition } from "@/types/sections";
 
 export default function CodexFiche() {
   const { id } = useParams<{ id: string }>();
@@ -16,6 +17,20 @@ export default function CodexFiche() {
   const [ambiance, setAmbiance] = useState<Ambiance | null>(null);
   const [liens, setLiens] = useState<Backlink[]>([]);
   const [positionNom, setPositionNom] = useState<string | null>(null);
+
+  const typeEntite = entite?.type;
+  const defs = useLiveQuery<SectionDefinition[]>(
+    () =>
+      typeEntite
+        ? db.sectionDefinitions.filter((s) => !s.archive && s.sAppliqueA.includes(typeEntite)).toArray()
+        : Promise.resolve<SectionDefinition[]>([]),
+    [typeEntite],
+  ) ?? [];
+
+  const sections = [
+    ...[...defs].sort((a, b) => a.ordre - b.ordre).map((s) => ({ cle: s.id, nom: s.nom })),
+    ...[...(entite?.sectionsPerso ?? [])].sort((a, b) => a.ordre - b.ordre).map((s) => ({ cle: s.id, nom: s.nom })),
+  ];
 
   useEffect(() => {
     if (!entite) return;
@@ -52,12 +67,12 @@ export default function CodexFiche() {
 
         {positionNom && <p style={{ fontFamily: ambiance.policeCorps }}>Actuellement à {positionNom}.</p>}
 
-        {TEMPLATES[entite.type].map((tc) => {
-          const texte = texteAuDate(entite.champs[tc.cle]);
+        {sections.map((s) => {
+          const texte = texteAuDate(entite.champs[s.cle]);
           if (!texte) return null;
           return (
-            <div key={tc.cle} style={{ marginBottom: 16, fontFamily: ambiance.policeCorps }}>
-              <div style={{ opacity: 0.7, marginBottom: 4 }}>{tc.label}</div>
+            <div key={s.cle} style={{ marginBottom: 16, fontFamily: ambiance.policeCorps }}>
+              <div style={{ opacity: 0.7, marginBottom: 4 }}>{s.nom}</div>
               <div style={{ whiteSpace: "pre-wrap" }}>{texte}</div>
             </div>
           );
