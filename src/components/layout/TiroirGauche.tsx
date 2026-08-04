@@ -1,0 +1,72 @@
+import { useLiveQuery } from "dexie-react-hooks";
+import { useNavigate } from "react-router-dom";
+import { db } from "@/db/db";
+import type { Entite } from "@/types/entites";
+
+function NoeudArbre({ noeud, tousLieux, onFermer }: { noeud: Entite; tousLieux: Entite[]; onFermer: () => void }) {
+  const navigate = useNavigate();
+  const enfants = tousLieux.filter((e) => e.parentId === noeud.id);
+  return (
+    <div>
+      <div
+        className="arbre-noeud"
+        onClick={() => {
+          navigate(`/fiche/${noeud.id}`);
+          onFermer();
+        }}
+      >
+        <span>{noeud.nom}</span>
+      </div>
+      {enfants.length > 0 && (
+        <div className="arbre-enfants">
+          {enfants.map((e) => (
+            <NoeudArbre key={e.id} noeud={e} tousLieux={tousLieux} onFermer={onFermer} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function TiroirGauche({ onFermer }: { onFermer: () => void }) {
+  const navigate = useNavigate();
+  const lieux = useLiveQuery(() => db.entites.filter((e) => e.type === "lieu" && !e.archive).toArray(), []) ?? [];
+  const arcs = useLiveQuery(() => db.arcs.filter((a) => !a.archive && a.statut === "en cours").toArray(), []) ?? [];
+  const racines = lieux.filter((e) => !e.parentId || !lieux.some((p) => p.id === e.parentId));
+
+  return (
+    <>
+      <div className="tiroir-fond" onClick={onFermer} />
+      <div className="tiroir">
+        <div
+          className="champ"
+          style={{ marginBottom: 16, cursor: "pointer" }}
+          onClick={() => {
+            navigate("/recherche");
+            onFermer();
+          }}
+        >
+          🔍 Recherche globale…
+        </div>
+
+        <div className="titre-h2">Univers</div>
+        <div className="liste-simple" style={{ marginBottom: 20 }}>
+          {racines.length === 0 && <div className="texte-att">Aucun lieu créé encore.</div>}
+          {racines.map((r) => (
+            <NoeudArbre key={r.id} noeud={r} tousLieux={lieux} onFermer={onFermer} />
+          ))}
+        </div>
+
+        <div className="titre-h2">Arcs en cours</div>
+        <div className="liste-simple">
+          {arcs.length === 0 && <div className="texte-att">Aucun arc en cours.</div>}
+          {arcs.map((a) => (
+            <div key={a.id} className="arbre-noeud">
+              {a.titre}
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}

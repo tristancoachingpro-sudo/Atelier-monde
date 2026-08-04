@@ -1,0 +1,77 @@
+import { useEffect, useRef } from "react";
+import { EditorState } from "@codemirror/state";
+import { EditorView, keymap, placeholder as placeholderExt } from "@codemirror/view";
+import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
+import { markdown } from "@codemirror/lang-markdown";
+import { creerExtensionLiens } from "@/editor/liensExtension";
+
+interface Props {
+  valeur: string;
+  onChange: (texte: string) => void;
+  onLienChoisi: (nom: string, entiteId: string | null) => void;
+  placeholder?: string;
+  autoFocus?: boolean;
+}
+
+const themeEditeur = EditorView.theme({
+  "&": { fontSize: "1rem", backgroundColor: "transparent" },
+  ".cm-content": { fontFamily: "var(--police-corps)", padding: "4px 0", lineHeight: "1.6" },
+  ".cm-scroller": { overflow: "visible" },
+  "&.cm-focused": { outline: "none" },
+  ".cm-tooltip-autocomplete": {
+    background: "var(--fond-eleve)",
+    border: "1px solid var(--bordure)",
+    borderRadius: "var(--rayon-petit)",
+  },
+  ".cm-tooltip-autocomplete ul li[aria-selected]": {
+    background: "var(--accent)",
+    color: "#14140f",
+  },
+});
+
+export default function EditeurTexte({ valeur, onChange, onLienChoisi, placeholder, autoFocus }: Props) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<EditorView | null>(null);
+  const onChangeRef = useRef(onChange);
+  const onLienRef = useRef(onLienChoisi);
+  onChangeRef.current = onChange;
+  onLienRef.current = onLienChoisi;
+
+  useEffect(() => {
+    if (!hostRef.current) return;
+
+    const state = EditorState.create({
+      doc: valeur,
+      extensions: [
+        history(),
+        keymap.of([...defaultKeymap, ...historyKeymap]),
+        markdown(),
+        creerExtensionLiens({ onLienChoisi: (nom, id) => onLienRef.current(nom, id) }),
+        placeholderExt(placeholder ?? "Écris…"),
+        themeEditeur,
+        EditorView.lineWrapping,
+        EditorView.updateListener.of((update) => {
+          if (update.docChanged) onChangeRef.current(update.state.doc.toString());
+        }),
+      ],
+    });
+
+    const view = new EditorView({ state, parent: hostRef.current });
+    viewRef.current = view;
+    if (autoFocus) view.focus();
+
+    return () => view.destroy();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    const current = view.state.doc.toString();
+    if (current !== valeur) {
+      view.dispatch({ changes: { from: 0, to: current.length, insert: valeur } });
+    }
+  }, [valeur]);
+
+  return <div ref={hostRef} className="editeur-texte" />;
+}

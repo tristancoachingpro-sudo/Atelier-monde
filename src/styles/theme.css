@@ -1,0 +1,170 @@
+:root {
+  --fond: #12121a;
+  --fond-eleve: #1b1b26;
+  --fond-survol: #23233248;
+  --texte: #e8e6df;
+  --texte-att: #a5a3b5;
+  --accent: #c9a86a;
+  --accent-att: #8d764a;
+  --bordure: #2c2c3a;
+  --rouge: #d16060;
+  --vert: #6bbf8b;
+  --ombre: 0 4px 24px rgba(0, 0, 0, 0.4);
+  --rayon: 14px;
+  --rayon-petit: 8px;
+  --police-corps: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --police-titre: Georgia, "Iowan Old Style", serif;
+  --barre-basse-h: 64px;
+}
+
+:root[data-theme="clair"] {
+  --fond: #f6f3ec;
+  --fond-eleve: #ffffff;
+  --fond-survol: #00000010;
+  --texte: #201f1a;
+  --texte-att: #6b6858;
+  --accent: #8a5a2b;
+  --accent-att: #b98847;
+  --bordure: #ddd6c4;
+  --ombre: 0 4px 24px rgba(0, 0, 0, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--police-corps);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+a {
+  color: var(--accent);
+}
+
+.ecran {
+  min-height: 100%;
+  padding-bottom: calc(var(--barre-basse-h) + 24px);
+}
+
+.conteneur {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.carte-ui {
+  background: var(--fond-eleve);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 16px;
+}
+
+.titre-h1 {
+  font-family: var(--police-titre);
+  font-size: 1.6rem;
+  margin: 0 0 12px;
+}
+
+.titre-h2 {
+  font-family: var(--police-titre);
+  font-size: 1.2rem;
+  margin: 0 0 8px;
+}
+
+.texte-att {
+  color: var(--texte-att);
+  font-size: 0.9rem;
+}
+
+.champ {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--fond);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-petit);
+  font-size: 1rem;
+}
+
+.champ:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.bouton {
+  padding: 10px 16px;
+  border-radius: var(--rayon-petit);
+  background: var(--fond-eleve);
+  border: 1px solid var(--bordure);
+  font-size: 0.95rem;
+}
+
+.bouton:active {
+  background: var(--fond-survol);
+}
+
+.bouton-accent {
+  background: var(--accent);
+  color: #14140f;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.bouton-icone {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--fond-eleve);
+  border: 1px solid var(--bordure);
+}
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fond-survol);
+  font-size: 0.78rem;
+}
+
+.scroll-x {
+  overflow-x: auto;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--bordure);
+  border-radius: 4px;
+}
