@@ -2,15 +2,16 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/db";
-import { LABEL_TYPE } from "@/types/entites";
 import { texteAuDate } from "@/types/champs";
 import { ambianceEffective } from "@/lib/ambiance";
 import type { Ambiance } from "@/types/ambiances";
 import { positionActuelle } from "@/lib/position";
 import { backlinksPour, type Backlink } from "@/lib/scenes";
 import type { SectionDefinition } from "@/types/sections";
+import { useTypesEntite } from "@/hooks/useTypesEntite";
 
 export default function CodexFiche() {
+  const { labelDe } = useTypesEntite();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const entite = useLiveQuery(() => (id ? db.entites.get(id) : undefined), [id]);
@@ -62,7 +63,7 @@ export default function CodexFiche() {
         <button className="bouton" style={{ marginBottom: 12 }} onClick={() => navigate("/codex")}>
           ← Codex
         </button>
-        <div className="texte-att">{LABEL_TYPE[entite.type]}</div>
+        <div className="texte-att">{labelDe(entite.type)}</div>
         <h1 style={{ fontFamily: ambiance.policeTitre, fontSize: "1.8rem", marginBottom: 16, color: ambiance.couleurAccent }}>{entite.nom}</h1>
 
         {positionNom && <p style={{ fontFamily: ambiance.policeCorps }}>Actuellement à {positionNom}.</p>}

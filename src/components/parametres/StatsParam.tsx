@@ -3,10 +3,10 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/db";
 import { genId, maintenant } from "@/lib/id";
 import { validerPaliers, type Palier, type StatDefinition } from "@/types/stats";
-import { LABEL_TYPE, type TypeEntite } from "@/types/entites";
+import type { TypeEntite } from "@/types/entites";
 import { creerJeuDeStatsDepart } from "@/lib/statsDepart";
+import { useTypesEntite } from "@/hooks/useTypesEntite";
 
-const TOUS_TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "pouvoir", "objet", "espece", "axiome"];
 
 export default function StatsParam() {
   const defs = useLiveQuery(() => db.statDefinitions.filter((d) => !d.archive).toArray(), []) ?? [];
@@ -53,6 +53,7 @@ export default function StatsParam() {
 }
 
 function EditeurStat({ existante, onFermer }: { existante?: StatDefinition; onFermer?: () => void }) {
+  const { labelDe, ids: TOUS_TYPES } = useTypesEntite();
   const [nom, setNom] = useState(existante?.nom ?? "");
   const [categorie, setCategorie] = useState(existante?.categorie ?? "");
   const [quantifiee, setQuantifiee] = useState(existante?.quantifiee ?? true);
@@ -141,7 +142,7 @@ function EditeurStat({ existante, onFermer }: { existante?: StatDefinition; onFe
             style={sAppliqueA.includes(t) ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined}
             onClick={() => toggleType(t)}
           >
-            {LABEL_TYPE[t]}
+            {labelDe(t)}
           </button>
         ))}
       </div>

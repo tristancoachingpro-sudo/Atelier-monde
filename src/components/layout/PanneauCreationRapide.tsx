@@ -2,11 +2,12 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCreationRapide } from "@/state/CreationRapideContext";
 import { creerEntite } from "@/lib/entites";
-import { LABEL_TYPE, type TypeEntite } from "@/types/entites";
+import type { TypeEntite } from "@/types/entites";
+import { useTypesEntite } from "@/hooks/useTypesEntite";
 
-const TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "pouvoir", "objet", "espece", "axiome"];
 
 export default function PanneauCreationRapide() {
+  const { labelDe, ids: TYPES } = useTypesEntite();
   const { ouverte, typeSuggere, fermerCreation } = useCreationRapide();
   const [type, setType] = useState<TypeEntite>(typeSuggere ?? "personnage");
   const [nom, setNom] = useState("");
@@ -35,7 +36,7 @@ export default function PanneauCreationRapide() {
               style={t === type ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined}
               onClick={() => setType(t)}
             >
-              {LABEL_TYPE[t]}
+              {labelDe(t)}
             </button>
           ))}
         </div>

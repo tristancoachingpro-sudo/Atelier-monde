@@ -3,9 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { db } from "@/db/db";
 import { maintenant } from "@/lib/id";
 import { archiverEntite, restaurerEntite, supprimerDefinitivement } from "@/lib/entites";
-import { LABEL_TYPE, type Entite, type TypeEntite } from "@/types/entites";
+import type { Entite, TypeEntite } from "@/types/entites";
+import { useTypesEntite } from "@/hooks/useTypesEntite";
 
-const TOUS_TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "pouvoir", "objet", "espece", "axiome"];
 
 interface Props {
   entite: Entite;
@@ -15,6 +15,7 @@ interface Props {
 }
 
 export default function MenuEntite({ entite, onFermer, onSupprimee }: Props) {
+  const { labelDe, ids: TOUS_TYPES } = useTypesEntite();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"menu" | "renommer" | "type" | "supprimer">("menu");
   const [nom, setNom] = useState(entite.nom);
@@ -48,7 +49,7 @@ export default function MenuEntite({ entite, onFermer, onSupprimee }: Props) {
         <div className="ligne-entre" style={{ marginBottom: 12 }}>
           <div>
             <div style={{ fontFamily: "var(--police-titre)", fontSize: "1.1rem" }}>{entite.nom}</div>
-            <div className="texte-att">{LABEL_TYPE[entite.type]}</div>
+            <div className="texte-att">{labelDe(entite.type)}</div>
           </div>
           <button className="bouton-icone" onClick={onFermer} aria-label="Fermer">
             ×
@@ -134,7 +135,7 @@ export default function MenuEntite({ entite, onFermer, onSupprimee }: Props) {
                   style={t === entite.type ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined}
                   onClick={() => changerType(t)}
                 >
-                  {LABEL_TYPE[t]}
+                  {labelDe(t)}
                 </button>
               ))}
             </div>

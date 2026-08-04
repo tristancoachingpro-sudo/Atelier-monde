@@ -2,12 +2,13 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/db";
-import { LABEL_TYPE, type TypeEntite } from "@/types/entites";
+import type { TypeEntite } from "@/types/entites";
 import EntiteCliquable from "@/components/entite/EntiteCliquable";
+import { useTypesEntite } from "@/hooks/useTypesEntite";
 
-const TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "pouvoir", "objet", "espece", "axiome"];
 
 export default function Codex() {
+  const { labelDe, ids: TYPES } = useTypesEntite();
   const navigate = useNavigate();
   const [filtre, setFiltre] = useState<TypeEntite | "">("");
   const entites = useLiveQuery(() => db.entites.filter((e) => !e.archive).toArray(), []) ?? [];
@@ -26,7 +27,7 @@ export default function Codex() {
         </button>
         {TYPES.map((t) => (
           <button key={t} className="bouton" style={filtre === t ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined} onClick={() => setFiltre(t)}>
-            {LABEL_TYPE[t]}
+            {labelDe(t)}
           </button>
         ))}
       </div>
@@ -43,7 +44,7 @@ export default function Codex() {
               onClic={() => navigate(`/codex/${e.id}`)}
             >
               <span>{e.nom}</span>
-              <span className="texte-att">{LABEL_TYPE[e.type]}</span>
+              <span className="texte-att">{labelDe(e.type)}</span>
             </EntiteCliquable>
           ))}
         {filtrees.length === 0 && <div className="texte-att">Rien pour l'instant.</div>}

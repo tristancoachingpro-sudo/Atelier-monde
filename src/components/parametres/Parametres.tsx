@@ -1,4 +1,5 @@
 import { Routes, Route, Link } from "react-router-dom";
+import TypesParam from "./TypesParam";
 import SectionsParam from "./SectionsParam";
 import StatsParam from "./StatsParam";
 import EtatsParam from "./EtatsParam";
@@ -9,6 +10,7 @@ import DiversParam from "./DiversParam";
 
 function Menu() {
   const items = [
+    { to: "types", label: "Types d'entités", desc: "Personnage, Lieu, Religion, Créature… les tiens" },
     { to: "sections", label: "Sections de fiche", desc: "Ce qu'affiche une fiche, par type d'entité" },
     { to: "stats", label: "Stats", desc: "Force, Vitesse, Intelligence… et leurs paliers" },
     { to: "etats", label: "États" },
@@ -39,6 +41,7 @@ export default function Parametres() {
   return (
     <Routes>
       <Route index element={<Menu />} />
+      <Route path="types" element={<TypesParam />} />
       <Route path="sections" element={<SectionsParam />} />
       <Route path="stats" element={<StatsParam />} />
       <Route path="etats" element={<EtatsParam />} />

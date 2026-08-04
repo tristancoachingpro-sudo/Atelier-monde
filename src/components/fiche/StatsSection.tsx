@@ -2,10 +2,12 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/db";
-import { LABEL_TYPE, type Entite } from "@/types/entites";
+import type { Entite } from "@/types/entites";
 import StatLigne from "./StatLigne";
+import { useTypesEntite } from "@/hooks/useTypesEntite";
 
 export default function StatsSection({ entite }: { entite: Entite }) {
+  const { labelDe } = useTypesEntite();
   const defs = useLiveQuery(
     () => db.statDefinitions.filter((d) => !d.archive && d.sAppliqueA.includes(entite.type)).toArray(),
     [entite.type],
@@ -25,7 +27,7 @@ export default function StatsSection({ entite }: { entite: Entite }) {
       <div className="carte-ui" style={{ marginBottom: 16 }}>
         <div className="titre-h2">Stats</div>
         <div className="texte-att">
-          Aucune stat ne s'applique au type « {LABEL_TYPE[entite.type]} » pour l'instant.{" "}
+          Aucune stat ne s'applique au type « {labelDe(entite.type)} » pour l'instant.{" "}
           <Link to="/parametres/stats">Créer une stat</Link> (Force, Vitesse, Intelligence…) et définir
           ses paliers.
         </div>

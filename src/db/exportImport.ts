@@ -18,6 +18,8 @@ export interface ExportData {
   univers: unknown[];
   avertissementsIgnores: unknown[];
   sectionDefinitions: unknown[];
+  typeDefinitions: unknown[];
+  textes: unknown[];
 }
 
 export async function exporterTout(): Promise<ExportData> {
@@ -37,6 +39,8 @@ export async function exporterTout(): Promise<ExportData> {
     univers,
     avertissementsIgnores,
     sectionDefinitions,
+    typeDefinitions,
+    textes,
   ] = await Promise.all([
     db.entites.toArray(),
     db.scenes.toArray(),
@@ -53,6 +57,8 @@ export async function exporterTout(): Promise<ExportData> {
     db.univers.toArray(),
     db.avertissementsIgnores.toArray(),
     db.sectionDefinitions.toArray(),
+    db.typeDefinitions.toArray(),
+    db.textes.toArray(),
   ]);
 
   return {
@@ -73,6 +79,8 @@ export async function exporterTout(): Promise<ExportData> {
     univers,
     avertissementsIgnores,
     sectionDefinitions,
+    typeDefinitions,
+    textes,
   };
 }
 
@@ -113,6 +121,8 @@ export async function importerTout(data: ExportData): Promise<void> {
       db.univers,
       db.avertissementsIgnores,
       db.sectionDefinitions,
+      db.typeDefinitions,
+      db.textes,
     ],
     async () => {
       await Promise.all([
@@ -131,6 +141,8 @@ export async function importerTout(data: ExportData): Promise<void> {
         db.univers.clear(),
         db.avertissementsIgnores.clear(),
         db.sectionDefinitions.clear(),
+        db.typeDefinitions.clear(),
+        db.textes.clear(),
       ]);
       await Promise.all([
         db.entites.bulkAdd(data.entites as never[]),
@@ -148,6 +160,8 @@ export async function importerTout(data: ExportData): Promise<void> {
         db.univers.bulkAdd(data.univers as never[]),
         db.avertissementsIgnores.bulkAdd(data.avertissementsIgnores as never[]),
         db.sectionDefinitions.bulkAdd((data.sectionDefinitions ?? []) as never[]),
+        db.typeDefinitions.bulkAdd((data.typeDefinitions ?? []) as never[]),
+        db.textes.bulkAdd((data.textes ?? []) as never[]),
       ]);
     },
   );

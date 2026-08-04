@@ -3,14 +3,9 @@ import type { DateJeu } from "./temps";
 import type { StatValeur } from "./stats";
 import type { SectionPerso } from "./sections";
 
-export type TypeEntite =
-  | "lieu"
-  | "personnage"
-  | "faction"
-  | "pouvoir"
-  | "objet"
-  | "espece"
-  | "axiome";
+/** Identifiant d'un TypeDefinition. Les types sont des données, plus une liste figée :
+ * l'utilisateur peut créer les siens (Religion, Créature…). */
+export type TypeEntite = string;
 
 export type NiveauLieu = "galaxie" | "systeme" | "planete" | "region" | "ville" | "lieu";
 
@@ -50,12 +45,9 @@ export interface Entite {
   modifieLe: string;
 }
 
-export const LABEL_TYPE: Record<TypeEntite, string> = {
-  lieu: "Lieu",
-  personnage: "Personnage",
-  faction: "Faction",
-  pouvoir: "Pouvoir",
-  objet: "Objet",
-  espece: "Espèce",
-  axiome: "Axiome",
-};
+/** Repli d'affichage si un type n'est pas encore chargé : on montre l'identifiant capitalisé
+ * plutôt que rien. Le vrai libellé vient de la table des types (useTypesEntite). */
+export function labelTypeParDefaut(id: TypeEntite): string {
+  if (!id) return "";
+  return id.charAt(0).toUpperCase() + id.slice(1).replace(/_/g, " ");
+}

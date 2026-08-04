@@ -2,18 +2,20 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/db";
-import { LABEL_TYPE } from "@/types/entites";
 import { mettreAJourEntite } from "@/lib/entites";
 import MenuEntite from "@/components/entite/MenuEntite";
 import type { DateJeu } from "@/types/temps";
 import SectionsFiche from "./SectionsFiche";
 import StatsSection from "./StatsSection";
+import TextesSection from "./TextesSection";
 import RelationsSection from "./RelationsSection";
 import BacklinksSection from "./BacklinksSection";
 import EtatActuelSection from "./EtatActuelSection";
 import SectionLieu from "./SectionLieu";
+import { useTypesEntite } from "@/hooks/useTypesEntite";
 
 export default function Fiche() {
+  const { labelDe } = useTypesEntite();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const entite = useLiveQuery(() => (id ? db.entites.get(id) : undefined), [id]);
@@ -26,7 +28,7 @@ export default function Fiche() {
   return (
     <div className="ecran conteneur">
       <div className="ligne-entre" style={{ marginBottom: 4 }}>
-        <span className="texte-att">{LABEL_TYPE[entite.type]}</span>
+        <span className="texte-att">{labelDe(entite.type)}</span>
         <div style={{ display: "flex", gap: 6 }}>
           <button className="bouton" onClick={() => setDateAffichage(dateAffichage ? undefined : { an: 0, jour: 1 })}>
             📅 {dateAffichage ? "Retour au présent" : "Voir à une date"}
@@ -85,6 +87,7 @@ export default function Fiche() {
       <SectionsFiche entite={entite} dateAffichage={dateAffichage} />
 
       {!dateAffichage && <StatsSection entite={entite} />}
+      {!dateAffichage && <TextesSection entite={entite} />}
       {!dateAffichage && <RelationsSection entiteId={entite.id} />}
       {!dateAffichage && <BacklinksSection entiteId={entite.id} />}
 

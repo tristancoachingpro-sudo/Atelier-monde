@@ -11,8 +11,10 @@ import type { PointDeSync } from "@/types/sync";
 import type { Univers } from "@/types/univers";
 import type { AvertissementIgnore } from "@/types/avertissements";
 import type { SectionDefinition } from "@/types/sections";
+import type { TypeDefinition } from "@/types/typesEntite";
+import type { Texte } from "@/types/textes";
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export interface BackupMeta {
   id: string;
@@ -37,6 +39,8 @@ class AtelierDB extends Dexie {
   avertissementsIgnores!: EntityTable<AvertissementIgnore, "cle">;
   backups!: EntityTable<BackupMeta, "id">;
   sectionDefinitions!: EntityTable<SectionDefinition, "id">;
+  typeDefinitions!: EntityTable<TypeDefinition, "id">;
+  textes!: EntityTable<Texte, "id">;
 
   constructor() {
     super("atelier-de-monde");
@@ -61,6 +65,11 @@ class AtelierDB extends Dexie {
     this.version(2).stores({
       sectionDefinitions: "id, archive, ordre",
     });
+
+    this.version(3).stores({
+      typeDefinitions: "id, archive, ordre",
+      textes: "id, entiteId, categorie, archive, titre",
+    });
   }
 }
 
@@ -73,6 +82,39 @@ export async function assurerUnivers(): Promise<Univers> {
   const u = universParDefaut();
   await db.univers.put(u);
   return u;
+}
+
+let amorcageTypes: Promise<void> | null = null;
+
+/** Crée les types d'entités livrés par défaut, une seule fois.
+ * Leurs identifiants reprennent ceux de la version précédente, pour que les entités déjà
+ * créées gardent leur type sans migration de données. */
+export async function assurerTypesInitiaux(): Promise<void> {
+  if (amorcageTypes) return amorcageTypes;
+
+  amorcageTypes = (async () => {
+    const { TYPES_INITIAUX } = await import("@/types/typesEntite");
+    await db.transaction("rw", db.typeDefinitions, async () => {
+      const nb = await db.typeDefinitions.count();
+      if (nb > 0) return;
+
+      const now = new Date().toISOString();
+      await db.typeDefinitions.bulkAdd(
+        TYPES_INITIAUX.map((t, i) => ({
+          id: t.id,
+          nom: t.nom,
+          symbole: t.symbole,
+          systeme: t.systeme ?? false,
+          ordre: i,
+          archive: false,
+          creeLe: now,
+          modifieLe: now,
+        })),
+      );
+    });
+  })();
+
+  return amorcageTypes;
 }
 
 let amorcageSections: Promise<void> | null = null;

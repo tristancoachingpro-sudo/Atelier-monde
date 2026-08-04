@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom";
 
 const ITEMS = [
   { to: "/ecrire/nouvelle", label: "Écrire", icone: "✎" },
+  { to: "/bibliotheque", label: "Textes", icone: "📚" },
   { to: "/chronologie", label: "Chronologie", icone: "⏱" },
   { to: "/carte", label: "Carte", icone: "🗺" },
   { to: "/codex", label: "Codex", icone: "📖" },

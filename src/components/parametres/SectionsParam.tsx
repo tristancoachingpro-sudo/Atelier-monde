@@ -2,12 +2,13 @@ import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/db";
 import { genId, maintenant } from "@/lib/id";
-import { LABEL_TYPE, type TypeEntite } from "@/types/entites";
+import type { TypeEntite } from "@/types/entites";
 import type { SectionDefinition } from "@/types/sections";
+import { useTypesEntite } from "@/hooks/useTypesEntite";
 
-const TOUS_TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "pouvoir", "objet", "espece", "axiome"];
 
 export default function SectionsParam() {
+  const { labelDe, ids: TOUS_TYPES } = useTypesEntite();
   const sections = useLiveQuery(() => db.sectionDefinitions.filter((s) => !s.archive).toArray(), []) ?? [];
   const [typeAffiche, setTypeAffiche] = useState<TypeEntite>("personnage");
   const [creation, setCreation] = useState(false);
@@ -40,13 +41,13 @@ export default function SectionsParam() {
             style={typeAffiche === t ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined}
             onClick={() => setTypeAffiche(t)}
           >
-            {LABEL_TYPE[t]}
+            {labelDe(t)}
           </button>
         ))}
       </div>
 
       <button className="bouton bouton-accent" style={{ marginBottom: 16 }} onClick={() => setCreation(true)}>
-        + Nouvelle section pour « {LABEL_TYPE[typeAffiche]} »
+        + Nouvelle section pour « {labelDe(typeAffiche)} »
       </button>
 
       {creation && (
@@ -127,6 +128,7 @@ function EditeurSection({
   ordreSuivant?: number;
   onFermer: () => void;
 }) {
+  const { labelDe, ids: TOUS_TYPES } = useTypesEntite();
   const [nom, setNom] = useState(existante?.nom ?? "");
   const [sAppliqueA, setSAppliqueA] = useState<TypeEntite[]>(
     existante?.sAppliqueA ?? (typeParDefaut ? [typeParDefaut] : []),
@@ -185,7 +187,7 @@ function EditeurSection({
             style={sAppliqueA.includes(t) ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined}
             onClick={() => toggleType(t)}
           >
-            {LABEL_TYPE[t]}
+            {labelDe(t)}
           </button>
         ))}
       </div>
