@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 
 const ITEMS = [
+  { to: "/", label: "Accueil", icone: "🏠", exact: true },
   { to: "/ecrire/nouvelle", label: "Écrire", icone: "✎" },
   { to: "/bibliotheque", label: "Textes", icone: "📚" },
   { to: "/chronologie", label: "Chronologie", icone: "⏱" },
@@ -15,6 +16,7 @@ export default function BarreBasse() {
         <NavLink
           key={it.to}
           to={it.to}
+          end={it.exact}
           className={({ isActive }) => (isActive || (it.to.startsWith("/ecrire") && location.hash.startsWith("#/ecrire")) ? "actif" : "")}
         >
           <span className="icone">{it.icone}</span>

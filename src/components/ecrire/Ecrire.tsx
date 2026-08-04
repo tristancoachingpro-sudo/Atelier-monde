@@ -3,7 +3,16 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/db";
 import { genId, maintenant } from "@/lib/id";
-import { creerScene, sauvegarderScene, nouveauSegment, definirPresence, retirerPresence, archiverScene } from "@/lib/scenes";
+import {
+  creerScene,
+  sauvegarderScene,
+  nouveauSegment,
+  definirPresence,
+  retirerPresence,
+  archiverScene,
+  estSceneVierge,
+  supprimerSceneDefinitivement,
+} from "@/lib/scenes";
 import { creerEntiteEnLigne, trouverEntiteParNom } from "@/lib/liens";
 import { controlerSegment } from "@/lib/controles";
 import type { Scene, Segment, RolePresence } from "@/types/scenes";
@@ -66,6 +75,22 @@ export default function Ecrire() {
     }, 400);
     return () => clearTimeout(t);
   }, [scene]);
+
+  // Nettoyage à l'abandon : au changement de scène ou à la sortie de l'écran, une scène jamais
+  // touchée (ouverte par l'onglet Écrire puis quittée sans rien écrire) disparaît plutôt que de
+  // s'accumuler en brouillon fantôme. Si l'utilisateur a écrit quelque chose, on force la
+  // sauvegarde immédiate au lieu d'attendre le minuteur de 400 ms, qu'un démontage annule.
+  useEffect(() => {
+    return () => {
+      const s = sceneRef.current;
+      if (!s) return;
+      if (estSceneVierge(s)) {
+        supprimerSceneDefinitivement(s.id).catch(() => {});
+      } else {
+        sauvegarderScene(s).catch(() => {});
+      }
+    };
+  }, [sceneId]);
 
   const updateScene = useCallback((updater: (prev: Scene) => Scene) => {
     setScene((prev) => {

@@ -1,15 +1,35 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/db";
 import { estBrouillon } from "@/types/scenes";
+import { estSceneVierge, nettoyerBrouillonsVides, archiverScene } from "@/lib/scenes";
 
 export default function Accueil() {
   const navigate = useNavigate();
+  const [nettoyage, setNettoyage] = useState<string | null>(null);
   const scenes = useLiveQuery(() => db.scenes.filter((s) => !s.archive).toArray(), []) ?? [];
   const arcs = useLiveQuery(() => db.arcs.filter((a) => !a.archive && a.statut === "en cours").toArray(), []) ?? [];
 
-  const derniereScene = [...scenes].sort((a, b) => b.modifieLe.localeCompare(a.modifieLe))[0];
+  const nonVierges = scenes.filter((s) => !estSceneVierge(s));
+  const derniereScene = [...nonVierges].sort((a, b) => b.modifieLe.localeCompare(a.modifieLe))[0];
   const brouillons = scenes.filter(estBrouillon).sort((a, b) => b.modifieLe.localeCompare(a.modifieLe));
+  const nbVierges = brouillons.filter(estSceneVierge).length;
+
+  async function nettoyer() {
+    const n = await nettoyerBrouillonsVides();
+    setNettoyage(n > 0 ? `${n} scène(s) vide(s) supprimée(s).` : "Rien à nettoyer.");
+  }
+
+  function retirerLigne(id: string, vierge: boolean) {
+    if (vierge) {
+      db.scenes.delete(id);
+      return;
+    }
+    if (confirm("Cette scène contient du texte. L'archiver plutôt que la supprimer ?")) {
+      archiverScene(id);
+    }
+  }
 
   return (
     <div className="ecran conteneur">
@@ -28,13 +48,30 @@ export default function Accueil() {
 
       {brouillons.length > 0 && (
         <>
-          <div className="titre-h2">Brouillons</div>
+          <div className="ligne-entre">
+            <div className="titre-h2">Brouillons</div>
+            {nbVierges > 0 && (
+              <button className="bouton" style={{ fontSize: "0.8rem" }} onClick={nettoyer}>
+                Nettoyer {nbVierges} vide(s)
+              </button>
+            )}
+          </div>
+          {nettoyage && <div className="texte-att" style={{ marginBottom: 8 }}>{nettoyage}</div>}
           <div className="liste-simple" style={{ marginBottom: 20 }}>
-            {brouillons.map((s) => (
-              <div key={s.id} className="carte-ui" style={{ cursor: "pointer" }} onClick={() => navigate(`/ecrire/${s.id}`)}>
-                {s.titre || "Sans titre"}
-              </div>
-            ))}
+            {brouillons.map((s) => {
+              const vierge = estSceneVierge(s);
+              return (
+                <div key={s.id} className="carte-ui ligne-entre">
+                  <span style={{ cursor: "pointer", flex: 1 }} onClick={() => navigate(`/ecrire/${s.id}`)}>
+                    {s.titre || "Sans titre"}
+                    {vierge && <span className="texte-att"> · vide</span>}
+                  </span>
+                  <button className="bouton-icone" onClick={() => retirerLigne(s.id, vierge)} aria-label="Retirer">
+                    ×
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </>
       )}

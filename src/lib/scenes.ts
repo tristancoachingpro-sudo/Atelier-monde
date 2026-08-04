@@ -4,7 +4,9 @@ import type { Scene, Segment, RolePresence } from "@/types/scenes";
 import type { DateJeu } from "@/types/temps";
 import { recalculerPointsDeSync } from "@/lib/sync";
 
-export async function creerScene(titreInitial = "Scène sans titre"): Promise<Scene> {
+export const TITRE_SCENE_PAR_DEFAUT = "Scène sans titre";
+
+export async function creerScene(titreInitial = TITRE_SCENE_PAR_DEFAUT): Promise<Scene> {
   const now = maintenant();
   const scene: Scene = {
     id: genId(),
@@ -18,6 +20,27 @@ export async function creerScene(titreInitial = "Scène sans titre"): Promise<Sc
   };
   await db.scenes.add(scene);
   return scene;
+}
+
+/** Une scène « vierge » : ouverte par le raccourci Écrire, jamais touchée. Rien n'a été perdu
+ * si elle disparaît — elle n'a jamais existé pour l'utilisateur. */
+export function estSceneVierge(scene: Scene): boolean {
+  if (scene.titre !== TITRE_SCENE_PAR_DEFAUT) return false;
+  if (scene.arcId) return false;
+  if (scene.segments.length !== 1) return false;
+  const seg = scene.segments[0];
+  return !seg.lieuId && !seg.date && seg.texte.trim() === "" && seg.presences.length === 0;
+}
+
+/** Supprime en une fois toutes les scènes vierges déjà accumulées (ex : taps répétés sur
+ * l'onglet Écrire avant que le nettoyage à l'abandon n'existe). Renvoie le nombre supprimé. */
+export async function nettoyerBrouillonsVides(): Promise<number> {
+  const toutes = await db.scenes.filter((s) => !s.archive).toArray();
+  const vierges = toutes.filter(estSceneVierge);
+  if (vierges.length === 0) return 0;
+  await db.scenes.bulkDelete(vierges.map((s) => s.id));
+  await recalculerPointsDeSync();
+  return vierges.length;
 }
 
 export async function sauvegarderScene(scene: Scene): Promise<void> {

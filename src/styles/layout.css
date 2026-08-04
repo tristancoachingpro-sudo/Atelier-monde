@@ -13,6 +13,7 @@
 
 .barre-basse a {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -20,7 +21,15 @@
   gap: 2px;
   color: var(--texte-att);
   text-decoration: none;
-  font-size: 0.72rem;
+  font-size: 0.66rem;
+  padding: 0 2px;
+}
+
+.barre-basse a span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .barre-basse a.actif {
@@ -28,7 +37,7 @@
 }
 
 .barre-basse .icone {
-  font-size: 1.3rem;
+  font-size: 1.2rem;
 }
 
 .entete-app {
