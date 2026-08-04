@@ -2,12 +2,15 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/db";
-import { motsDuTexte } from "@/types/textes";
+import { motsDuTexte, type Texte } from "@/types/textes";
+import { useAppuiLong } from "@/hooks/useAppuiLong";
+import MenuTexte from "./MenuTexte";
 
 export default function Bibliotheque() {
   const navigate = useNavigate();
   const [filtre, setFiltre] = useState("");
   const [q, setQ] = useState("");
+  const [menuPour, setMenuPour] = useState<Texte | null>(null);
 
   const textes = useLiveQuery(() => db.textes.filter((t) => !t.archive).toArray(), []) ?? [];
   const entites = useLiveQuery(() => db.entites.toArray(), []) ?? [];
@@ -78,23 +81,56 @@ export default function Bibliotheque() {
         {visibles.map((t) => {
           const entite = t.entiteId ? entites.find((e) => e.id === t.entiteId) : undefined;
           return (
-            <div
+            <LigneTexte
               key={t.id}
-              className="carte-ui"
-              style={{ cursor: "pointer" }}
-              onClick={() => navigate(`/texte/${t.id}`)}
-            >
-              <div className="ligne-entre">
-                <span style={{ fontFamily: "var(--police-titre)", fontSize: "1.05rem" }}>{t.titre}</span>
-                <span className="texte-att">{t.categorie}</span>
-              </div>
-              <div className="texte-att">
-                {t.chapitres.length} chapitre(s) · {motsDuTexte(t)} mots
-                {entite && ` · dans « ${entite.nom} »`}
-              </div>
-            </div>
+              texte={t}
+              nomEntite={entite?.nom}
+              onOuvrir={() => navigate(`/texte/${t.id}`)}
+              onMenu={() => setMenuPour(t)}
+            />
           );
         })}
+      </div>
+
+      {menuPour && <MenuTexte texte={menuPour} onFermer={() => setMenuPour(null)} />}
+
+      <div className="texte-att" style={{ marginTop: 12, fontSize: "0.8rem" }}>
+        Appui long sur un texte pour le renommer, l'archiver ou le supprimer.
+      </div>
+    </div>
+  );
+}
+
+function LigneTexte({
+  texte,
+  nomEntite,
+  onOuvrir,
+  onMenu,
+}: {
+  texte: Texte;
+  nomEntite?: string;
+  onOuvrir: () => void;
+  onMenu: () => void;
+}) {
+  const { handlers, aDeclenche } = useAppuiLong(onMenu);
+
+  return (
+    <div
+      className="carte-ui"
+      style={{ cursor: "pointer", WebkitTouchCallout: "none", userSelect: "none" }}
+      {...handlers}
+      onClick={() => {
+        if (aDeclenche()) return;
+        onOuvrir();
+      }}
+    >
+      <div className="ligne-entre">
+        <span style={{ fontFamily: "var(--police-titre)", fontSize: "1.05rem" }}>{texte.titre}</span>
+        <span className="texte-att">{texte.categorie}</span>
+      </div>
+      <div className="texte-att">
+        {texte.chapitres.length} chapitre(s) · {motsDuTexte(texte)} mots
+        {nomEntite && ` · dans « ${nomEntite} »`}
       </div>
     </div>
   );

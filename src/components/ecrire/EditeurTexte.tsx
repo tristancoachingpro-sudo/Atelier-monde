@@ -3,14 +3,16 @@ import { EditorState } from "@codemirror/state";
 import { EditorView, keymap, placeholder as placeholderExt } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { markdown } from "@codemirror/lang-markdown";
-import { creerExtensionLiens } from "@/editor/liensExtension";
+import { creerExtensionLiens, type CibleLien } from "@/editor/liensExtension";
 
 interface Props {
   valeur: string;
   onChange: (texte: string) => void;
-  onLienChoisi: (nom: string, entiteId: string | null) => void;
+  onLienChoisi: (nom: string, id: string | null, cible: CibleLien) => void;
   placeholder?: string;
   autoFocus?: boolean;
+  texteCourantId?: string;
+  sceneCouranteId?: string;
 }
 
 const themeEditeur = EditorView.theme({
@@ -29,7 +31,15 @@ const themeEditeur = EditorView.theme({
   },
 });
 
-export default function EditeurTexte({ valeur, onChange, onLienChoisi, placeholder, autoFocus }: Props) {
+export default function EditeurTexte({
+  valeur,
+  onChange,
+  onLienChoisi,
+  placeholder,
+  autoFocus,
+  texteCourantId,
+  sceneCouranteId,
+}: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
@@ -46,7 +56,11 @@ export default function EditeurTexte({ valeur, onChange, onLienChoisi, placehold
         history(),
         keymap.of([...defaultKeymap, ...historyKeymap]),
         markdown(),
-        creerExtensionLiens({ onLienChoisi: (nom, id) => onLienRef.current(nom, id) }),
+        creerExtensionLiens({
+          onLienChoisi: (nom, id, cible) => onLienRef.current(nom, id, cible),
+          texteCourantId,
+          sceneCouranteId,
+        }),
         placeholderExt(placeholder ?? "Écris…"),
         themeEditeur,
         EditorView.lineWrapping,

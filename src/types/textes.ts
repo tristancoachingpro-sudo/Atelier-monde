@@ -10,6 +10,9 @@ export interface Chapitre {
   titre: string;
   texte: string;
   ordre: number;
+  /** si présent, ce chapitre n'est pas du texte libre : il reprend une scène existante.
+   * L'histoire peut ainsi enchaîner des passages écrits et des scènes déjà jouées. */
+  sceneId?: string;
 }
 
 export interface Texte {
@@ -40,4 +43,8 @@ export const CATEGORIES_SUGGEREES = [
 
 export function motsDuTexte(t: Texte): number {
   return t.chapitres.reduce((acc, c) => acc + (c.texte.trim() ? c.texte.trim().split(/\s+/).length : 0), 0);
+}
+
+export function estChapitreScene(c: Chapitre): boolean {
+  return !!c.sceneId;
 }

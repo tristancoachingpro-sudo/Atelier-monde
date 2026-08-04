@@ -1,11 +1,29 @@
 import { autocompletion, type CompletionContext, type CompletionResult } from "@codemirror/autocomplete";
 import { db } from "@/db/db";
+import { estBrouillon } from "@/types/scenes";
+
+export type CibleLien = "entite" | "scene" | "texte" | "creation";
 
 export interface LiensRef {
-  onLienChoisi: (nom: string, entiteId: string | null) => void;
+  /** id vaut null pour une création à faire ; cible dit ce qui a été choisi */
+  onLienChoisi: (nom: string, id: string | null, cible: CibleLien) => void;
+  /** id du texte courant, pour ne pas se proposer soi-même */
+  texteCourantId?: string;
+  /** id de la scène courante, pour ne pas se proposer soi-même */
+  sceneCouranteId?: string;
 }
 
-/** Extension CodeMirror : `[[` déclenche l'autocomplete (noms + alias), avec option de création. */
+interface OptionLien {
+  label: string;
+  detail: string;
+  boost?: number;
+  apply: (view: import("@codemirror/view").EditorView, c: unknown, from: number, to: number) => void;
+}
+
+/**
+ * Extension CodeMirror : `[[` propose les entités, les scènes et les textes.
+ * Un écrit n'est pas un module à part : on peut renvoyer à n'importe quoi depuis n'importe où.
+ */
 export function creerExtensionLiens(ref: LiensRef) {
   return autocompletion({
     override: [
@@ -15,44 +33,67 @@ export function creerExtensionLiens(ref: LiensRef) {
         const saisie = match.text.replace(/^\[\[/, "");
         const q = saisie.trim().toLowerCase();
 
-        const toutes = await db.entites.filter((e) => !e.archive).toArray();
-        const correspondances = q
-          ? toutes.filter(
-              (e) => e.nom.toLowerCase().includes(q) || e.alias.some((a) => a.toLowerCase().includes(q)),
-            )
-          : toutes.slice(0, 8);
-
-        const options: { label: string; detail: string; apply: (view: import("@codemirror/view").EditorView, c: unknown, from: number, to: number) => void }[] = correspondances.slice(0, 8).map((e) => ({
-          label: e.nom,
-          detail: e.type as string,
-          apply: (view: import("@codemirror/view").EditorView, _c: unknown, from: number, to: number) => {
-            const texte = `${e.nom}]]`;
+        const appliquer =
+          (nom: string, id: string | null, cible: CibleLien) =>
+          (view: import("@codemirror/view").EditorView, _c: unknown, from: number, to: number) => {
+            const texte = `${nom}]]`;
             view.dispatch({
               changes: { from, to, insert: texte },
               selection: { anchor: from + texte.length },
             });
-            ref.onLienChoisi(e.nom, e.id);
-          },
-        }));
+            ref.onLienChoisi(nom, id, cible);
+          };
+
+        const options: OptionLien[] = [];
+
+        const entites = await db.entites.filter((e) => !e.archive).toArray();
+        for (const e of entites) {
+          if (q && !e.nom.toLowerCase().includes(q) && !e.alias.some((a) => a.toLowerCase().includes(q))) continue;
+          options.push({
+            label: e.nom,
+            detail: e.type,
+            boost: 2,
+            apply: appliquer(e.nom, e.id, "entite"),
+          });
+        }
+
+        const scenes = await db.scenes.filter((s) => !s.archive).toArray();
+        for (const s of scenes) {
+          if (s.id === ref.sceneCouranteId) continue;
+          if (q && !s.titre.toLowerCase().includes(q)) continue;
+          options.push({
+            label: s.titre || "Scène sans titre",
+            detail: estBrouillon(s) ? "scène · brouillon" : "scène",
+            boost: 1,
+            apply: appliquer(s.titre || "Scène sans titre", s.id, "scene"),
+          });
+        }
+
+        const textes = await db.textes.filter((t) => !t.archive).toArray();
+        for (const t of textes) {
+          if (t.id === ref.texteCourantId) continue;
+          if (q && !t.titre.toLowerCase().includes(q)) continue;
+          options.push({
+            label: t.titre,
+            detail: t.categorie.toLowerCase(),
+            boost: 1,
+            apply: appliquer(t.titre, t.id, "texte"),
+          });
+        }
+
+        const limitees = options.slice(0, 12);
 
         if (saisie.trim().length > 0) {
-          options.push({
+          limitees.push({
             label: `✎ Créer « ${saisie.trim()} »`,
             detail: "nouvelle entité",
-            apply: (view: import("@codemirror/view").EditorView, _c: unknown, from: number, to: number) => {
-              const texte = `${saisie.trim()}]]`;
-              view.dispatch({
-                changes: { from, to, insert: texte },
-                selection: { anchor: from + texte.length },
-              });
-              ref.onLienChoisi(saisie.trim(), null);
-            },
+            apply: appliquer(saisie.trim(), null, "creation"),
           });
         }
 
         return {
           from: match.from + 2,
-          options,
+          options: limitees,
           validFor: /^[^[\]]*$/,
         };
       },

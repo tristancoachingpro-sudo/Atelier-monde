@@ -5,7 +5,11 @@ import { db } from "@/db/db";
 import { creerTexte, sauvegarderTexte, nouveauChapitre, archiverTexte } from "@/lib/textes";
 import { CATEGORIES_SUGGEREES, motsDuTexte, type Texte } from "@/types/textes";
 import EditeurTexte from "@/components/ecrire/EditeurTexte";
+import ChapitreScene from "./ChapitreScene";
+import SelecteurScene from "./SelecteurScene";
+import PanneauLiens from "./PanneauLiens";
 import { trouverEntiteParNom, creerEntiteEnLigne } from "@/lib/liens";
+import type { CibleLien } from "@/editor/liensExtension";
 import { useTypesEntite } from "@/hooks/useTypesEntite";
 import type { Entite } from "@/types/entites";
 
@@ -17,7 +21,9 @@ export default function EcrireTexte() {
   const [texte, setTexte] = useState<Texte | null>(null);
   const [chapitreCourant, setChapitreCourant] = useState(0);
   const [sommaireOuvert, setSommaireOuvert] = useState(false);
+  const [insertionScene, setInsertionScene] = useState(false);
   const [aCreer, setACreer] = useState<string | null>(null);
+  const arcs = useLiveQuery(() => db.arcs.filter((a) => !a.archive).toArray(), []) ?? [];
   const texteRef = useRef<Texte | null>(null);
   const chargeRef = useRef<string | null>(null);
   const creationRef = useRef(false);
@@ -66,8 +72,10 @@ export default function EcrireTexte() {
     });
   }
 
-  async function surLien(nom: string, entiteId: string | null) {
-    if (entiteId) return;
+  /** un renvoi vers une entité, une scène ou un texte déjà existant n'a rien à créer ;
+   * seul le cas « création » ouvre le choix du type. */
+  async function surLien(nom: string, id: string | null, cible: CibleLien) {
+    if (id || cible !== "creation") return;
     const existante = await trouverEntiteParNom(nom);
     if (!existante) setACreer(nom);
   }
@@ -109,14 +117,28 @@ export default function EcrireTexte() {
         </datalist>
       </div>
 
+      <select
+        className="champ"
+        style={{ marginBottom: 12 }}
+        value={texte.arcId ?? ""}
+        onChange={(e) => maj((p) => ({ ...p, arcId: e.target.value || undefined }))}
+      >
+        <option value="">Aucun arc</option>
+        {arcs.map((a) => (
+          <option key={a.id} value={a.id}>
+            {a.titre}
+          </option>
+        ))}
+      </select>
+
       {entiteLiee && (
         <div className="pastille" style={{ marginBottom: 12, cursor: "pointer" }} onClick={() => navigate(`/fiche/${entiteLiee.id}`)}>
           📎 Contenu de « {entiteLiee.nom} » · {labelDe(entiteLiee.type)}
         </div>
       )}
 
-      <div className="ligne-entre" style={{ marginBottom: 8 }}>
-        <button className="bouton" onClick={() => setSommaireOuvert((o) => !o)}>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
+        <button className="bouton" onClick={() => setSommaireOuvert((o) => !o)} style={{ flex: 1 }}>
           ☰ Chapitre {chapitreCourant + 1} / {chapitres.length}
         </button>
         <button
@@ -127,6 +149,9 @@ export default function EcrireTexte() {
           }}
         >
           + Chapitre
+        </button>
+        <button className="bouton" onClick={() => setInsertionScene(true)}>
+          ⌖ Insérer une scène
         </button>
       </div>
 
@@ -143,11 +168,29 @@ export default function EcrireTexte() {
                   setSommaireOuvert(false);
                 }}
               >
-                {i + 1}. {c.titre || "Sans titre"}
+                {c.sceneId ? "⌖" : "▪"} {i + 1}. {c.titre || "Sans titre"}
               </div>
             ))}
           </div>
         </div>
+      )}
+
+      {insertionScene && (
+        <SelecteurScene
+          dejaUtilisees={chapitres.map((c) => c.sceneId).filter((x): x is string => !!x)}
+          onAnnuler={() => setInsertionScene(false)}
+          onChoisir={(sceneId, titreScene) => {
+            maj((p) => ({
+              ...p,
+              chapitres: [
+                ...p.chapitres,
+                { ...nouveauChapitre(p.chapitres.length), titre: titreScene, sceneId },
+              ],
+            }));
+            setChapitreCourant(chapitres.length);
+            setInsertionScene(false);
+          }}
+        />
       )}
 
       {courant && (
@@ -164,18 +207,26 @@ export default function EcrireTexte() {
               }))
             }
           />
-          <EditeurTexte
-            key={courant.id}
-            valeur={courant.texte}
-            placeholder="Raconte…"
-            onChange={(v) =>
-              maj((p) => ({
-                ...p,
-                chapitres: p.chapitres.map((c) => (c.id === courant.id ? { ...c, texte: v } : c)),
-              }))
-            }
-            onLienChoisi={surLien}
-          />
+          {courant.sceneId ? (
+            <ChapitreScene sceneId={courant.sceneId} />
+          ) : (
+            <>
+              <EditeurTexte
+                key={courant.id}
+                valeur={courant.texte}
+                placeholder="Raconte… Tape [[ pour renvoyer à une entité, une scène ou un autre texte."
+                onChange={(v) =>
+                  maj((p) => ({
+                    ...p,
+                    chapitres: p.chapitres.map((c) => (c.id === courant.id ? { ...c, texte: v } : c)),
+                  }))
+                }
+                onLienChoisi={surLien}
+                texteCourantId={texte.id}
+              />
+              <PanneauLiens contenu={courant.texte} />
+            </>
+          )}
         </>
       )}
 

@@ -19,6 +19,7 @@ import ZoneConsequences from "./ZoneConsequences";
 import AvertissementsSegment from "./AvertissementsSegment";
 import EcranRefus from "@/components/refus/EcranRefus";
 import { useRoue } from "@/state/RoueContext";
+import type { CibleLien } from "@/editor/liensExtension";
 
 export default function Ecrire() {
   const { sceneId } = useParams<{ sceneId: string }>();
@@ -98,9 +99,13 @@ export default function Ecrire() {
     return sceneRef.current?.segments.find((s) => s.ordre === ordre);
   }
 
-  async function handleLienChoisi(ordre: number, nom: string, entiteId: string | null) {
-    if (entiteId) {
-      await ajouterPresence(ordre, entiteId, "present");
+  async function handleLienChoisi(ordre: number, nom: string, id: string | null, cible: CibleLien) {
+    // renvoyer à une scène ou à un texte depuis une scène est permis, mais cela ne crée
+    // aucune présence : seules les entités peuplent un segment.
+    if (cible === "scene" || cible === "texte") return;
+
+    if (id) {
+      await ajouterPresence(ordre, id, "present");
       return;
     }
     const existante = await trouverEntiteParNom(nom);
@@ -253,7 +258,8 @@ export default function Ecrire() {
             valeur={seg.texte}
             placeholder={seg.ordre === 0 ? "Il était une fois…" : "…"}
             onChange={(texte) => remplacerSegment(seg.ordre, { ...seg, texte })}
-            onLienChoisi={(nom, id) => handleLienChoisi(seg.ordre, nom, id)}
+            onLienChoisi={(nom, id, cible) => handleLienChoisi(seg.ordre, nom, id, cible)}
+            sceneCouranteId={scene.id}
           />
           <div className="ligne-entre" style={{ marginTop: 8 }}>
             <button className="bouton" onClick={() => setPanneauOuvertPour(seg.ordre)}>
