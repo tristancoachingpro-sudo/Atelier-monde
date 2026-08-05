@@ -4,6 +4,7 @@ import { Search, Settings, Archive } from "lucide-react";
 import { db } from "@/db/db";
 import type { Entite } from "@/types/entites";
 import EntiteCliquable from "@/components/entite/EntiteCliquable";
+import { ID_MONDE } from "@/lib/monde";
 
 function NoeudArbre({ noeud, tousLieux, onFermer }: { noeud: Entite; tousLieux: Entite[]; onFermer: () => void }) {
   const navigate = useNavigate();
@@ -33,7 +34,7 @@ function NoeudArbre({ noeud, tousLieux, onFermer }: { noeud: Entite; tousLieux: 
 
 export default function TiroirGauche({ onFermer }: { onFermer: () => void }) {
   const navigate = useNavigate();
-  const lieux = useLiveQuery(() => db.entites.filter((e) => e.type === "lieu" && !e.archive).toArray(), []) ?? [];
+  const lieux = useLiveQuery(() => db.entites.filter((e) => e.type === "lieu" && e.id !== ID_MONDE && !e.archive).toArray(), []) ?? [];
   const arcs = useLiveQuery(() => db.arcs.filter((a) => !a.archive && a.statut === "en cours").toArray(), []) ?? [];
   const racines = lieux.filter((e) => !e.parentId || !lieux.some((p) => p.id === e.parentId));
 

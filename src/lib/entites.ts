@@ -2,6 +2,7 @@ import { db } from "@/db/db";
 import { genId, maintenant } from "@/lib/id";
 import type { Entite, TypeEntite, NiveauLieu } from "@/types/entites";
 import { champVide } from "@/types/champs";
+import { ID_MONDE } from "@/lib/monde";
 
 export interface CreationEntite {
   type: TypeEntite;
@@ -19,7 +20,9 @@ export async function creerEntite(opts: CreationEntite): Promise<Entite> {
     type: opts.type,
     nom: opts.nom.trim(),
     alias: [],
-    parentId: opts.parentId,
+    // un lieu sans parent explicite se rattache à Eirval : Eirval elle-même (créée hors de cette
+    // fonction) est le seul lieu qui reste sans parent.
+    parentId: opts.type === "lieu" ? opts.parentId ?? ID_MONDE : opts.parentId,
     niveau: opts.type === "lieu" ? opts.niveau ?? "lieu" : undefined,
     origineId: opts.type !== "lieu" ? opts.origineId : undefined,
     champs: {},

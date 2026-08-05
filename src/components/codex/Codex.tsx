@@ -6,6 +6,7 @@ import type { TypeEntite } from "@/types/entites";
 import EntiteCliquable from "@/components/entite/EntiteCliquable";
 import { useTypesEntite } from "@/hooks/useTypesEntite";
 import { IconeType } from "@/lib/iconesTypes";
+import { ID_MONDE } from "@/lib/monde";
 
 export default function Codex() {
   const { labelDe, symboleDe, ids: TYPES } = useTypesEntite();
@@ -14,7 +15,7 @@ export default function Codex() {
   const filtre = (searchParams.get("type") as TypeEntite | null) ?? "";
   const niveau = searchParams.get("niveau");
 
-  const entites = useLiveQuery(() => db.entites.filter((e) => !e.archive).toArray(), []) ?? [];
+  const entites = useLiveQuery(() => db.entites.filter((e) => e.id !== ID_MONDE && !e.archive).toArray(), []) ?? [];
   const epingles = entites.filter((e) => e.epingle).sort((a, b) => a.nom.localeCompare(b.nom));
 
   let filtrees = filtre ? entites.filter((e) => e.type === filtre) : entites;

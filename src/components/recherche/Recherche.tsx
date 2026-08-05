@@ -5,6 +5,7 @@ import { db } from "@/db/db";
 import type { TypeEntite } from "@/types/entites";
 import EntiteCliquable from "@/components/entite/EntiteCliquable";
 import { useTypesEntite } from "@/hooks/useTypesEntite";
+import { ID_MONDE } from "@/lib/monde";
 
 
 export default function Recherche() {
@@ -13,7 +14,7 @@ export default function Recherche() {
   const [q, setQ] = useState("");
   const [filtre, setFiltre] = useState<TypeEntite | "">("");
 
-  const entites = useLiveQuery(() => db.entites.filter((e) => !e.archive).toArray(), []) ?? [];
+  const entites = useLiveQuery(() => db.entites.filter((e) => e.id !== ID_MONDE && !e.archive).toArray(), []) ?? [];
   const scenes = useLiveQuery(() => db.scenes.filter((s) => !s.archive).toArray(), []) ?? [];
   const textes = useLiveQuery(() => db.textes.filter((t) => !t.archive).toArray(), []) ?? [];
 

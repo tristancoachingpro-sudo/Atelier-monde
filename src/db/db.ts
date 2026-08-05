@@ -123,6 +123,36 @@ export async function assurerTypesInitiaux(): Promise<void> {
   return amorcageTypes;
 }
 
+let amorcageMonde: Promise<void> | null = null;
+
+/** Crée l'entité fixe "Eirval", une seule fois : elle porte le calendrier partagé et sert de
+ * racine implicite à tous les lieux. Jamais affichée hors de l'onglet Eirval. */
+export async function assurerEntiteMonde(): Promise<void> {
+  if (amorcageMonde) return amorcageMonde;
+
+  amorcageMonde = (async () => {
+    const { ID_MONDE } = await import("@/lib/monde");
+    const existante = await db.entites.get(ID_MONDE);
+    if (existante) return;
+
+    const now = new Date().toISOString();
+    await db.entites.add({
+      id: ID_MONDE,
+      type: "lieu",
+      nom: "Eirval",
+      alias: [],
+      champs: {},
+      stats: {},
+      notesEnVrac: "",
+      archive: false,
+      creeLe: now,
+      modifieLe: now,
+    });
+  })();
+
+  return amorcageMonde;
+}
+
 let amorcageSections: Promise<void> | null = null;
 
 /** Crée les sections de fiche livrées par défaut, une seule fois.
