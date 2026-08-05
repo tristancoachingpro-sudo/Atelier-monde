@@ -6,6 +6,8 @@ export type TypeEntite =
   | "lieu"
   | "personnage"
   | "faction"
+  | "religion"
+  | "culture"
   | "pouvoir"
   | "objet"
   | "espece"
@@ -40,6 +42,8 @@ export interface Entite {
   champs: Record<string, ChampRevise>;
   stats: Record<string, StatValeur>;
   modificateurs?: ModificateurStat[]; // objets uniquement (§5.7)
+
+  epingle?: boolean; // favori, affiché en tête du Codex
 
   notesEnVrac: string;
   archive: boolean;
@@ -76,6 +80,20 @@ export const TEMPLATES: Record<TypeEntite, TemplateChamp[]> = {
     { cle: "membres_notables", label: "Membres notables" },
     { cle: "notes", label: "Notes" },
   ],
+  religion: [
+    { cle: "croyances", label: "Croyances et dogmes" },
+    { cle: "clerge", label: "Clergé et hiérarchie" },
+    { cle: "rites", label: "Rites et fêtes" },
+    { cle: "lieux_saints", label: "Lieux saints" },
+    { cle: "notes", label: "Notes" },
+  ],
+  culture: [
+    { cle: "coutumes", label: "Coutumes et mœurs" },
+    { cle: "langue", label: "Langue" },
+    { cle: "arts", label: "Arts et traditions" },
+    { cle: "peuples", label: "Peuples concernés" },
+    { cle: "notes", label: "Notes" },
+  ],
   pouvoir: [
     { cle: "description", label: "Description" },
     { cle: "axiome", label: "Axiome dont il découle" },
@@ -103,6 +121,8 @@ export const LABEL_TYPE: Record<TypeEntite, string> = {
   lieu: "Lieu",
   personnage: "Personnage",
   faction: "Faction",
+  religion: "Religion",
+  culture: "Culture",
   pouvoir: "Pouvoir",
   objet: "Objet",
   espece: "Espèce",

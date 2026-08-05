@@ -1,5 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
+import { X } from "lucide-react";
 import { db } from "@/db/db";
 import type { Presence, RolePresence } from "@/types/scenes";
 import { LABEL_TYPE, type TypeEntite } from "@/types/entites";
@@ -17,7 +18,7 @@ interface Props {
   onFermer: () => void;
 }
 
-const TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "pouvoir", "objet", "espece", "axiome"];
+const TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "religion", "culture", "pouvoir", "objet", "espece", "axiome"];
 
 export default function PanneauEntitesSegment({
   presences,
@@ -85,7 +86,7 @@ export default function PanneauEntitesSegment({
                     mentionné
                   </button>
                   <button className="bouton-icone" onClick={() => onRetirer(p.entiteId)} aria-label="Retirer">
-                    ×
+                    <X size={16} strokeWidth={1.75} />
                   </button>
                 </div>
               </div>

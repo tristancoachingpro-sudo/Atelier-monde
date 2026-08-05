@@ -5,7 +5,7 @@ import { genId, maintenant } from "@/lib/id";
 import { validerPaliers, type Palier, type StatDefinition } from "@/types/stats";
 import { LABEL_TYPE, type TypeEntite } from "@/types/entites";
 
-const TOUS_TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "pouvoir", "objet", "espece", "axiome"];
+const TOUS_TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "religion", "culture", "pouvoir", "objet", "espece", "axiome"];
 
 export default function StatsParam() {
   const defs = useLiveQuery(() => db.statDefinitions.filter((d) => !d.archive).toArray(), []) ?? [];

@@ -5,7 +5,7 @@ import { genId, maintenant } from "@/lib/id";
 import { LABEL_TYPE, type TypeEntite } from "@/types/entites";
 import type { EtatDefinition, ModificateurEtat } from "@/types/etats";
 
-const TOUS_TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "pouvoir", "objet", "espece", "axiome"];
+const TOUS_TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "religion", "culture", "pouvoir", "objet", "espece", "axiome"];
 
 export default function EtatsParam() {
   const defs = useLiveQuery(() => db.etatDefinitions.filter((d) => !d.archive).toArray(), []) ?? [];

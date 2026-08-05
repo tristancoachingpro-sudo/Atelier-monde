@@ -1,5 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
+import { Search } from "lucide-react";
 import { db } from "@/db/db";
 import type { Entite } from "@/types/entites";
 
@@ -40,13 +41,14 @@ export default function TiroirGauche({ onFermer }: { onFermer: () => void }) {
       <div className="tiroir">
         <div
           className="champ"
-          style={{ marginBottom: 16, cursor: "pointer" }}
+          style={{ marginBottom: 16, cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}
           onClick={() => {
             navigate("/recherche");
             onFermer();
           }}
         >
-          🔍 Recherche globale…
+          <Search size={16} strokeWidth={1.75} />
+          Recherche globale…
         </div>
 
         <div className="titre-h2">Univers</div>

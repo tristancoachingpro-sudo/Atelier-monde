@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import { Users, Gauge, Plus } from "lucide-react";
 import { db } from "@/db/db";
 import { genId, maintenant } from "@/lib/id";
 import { creerScene, sauvegarderScene, nouveauSegment, definirPresence, retirerPresence, archiverScene } from "@/lib/scenes";
@@ -257,7 +258,8 @@ export default function Ecrire() {
           />
           <div className="ligne-entre" style={{ marginTop: 8 }}>
             <button className="bouton" onClick={() => setPanneauOuvertPour(seg.ordre)}>
-              👤 Entités ({seg.presences.length})
+              <Users size={15} strokeWidth={1.75} />
+              Entités ({seg.presences.length})
             </button>
             <button
               className="bouton"
@@ -265,7 +267,8 @@ export default function Ecrire() {
                 ouvrirRoue({ entiteIds: seg.presences.filter((p) => p.role === "present").map((p) => p.entiteId) })
               }
             >
-              ◎ Comparer
+              <Gauge size={15} strokeWidth={1.75} />
+              Comparer
             </button>
           </div>
           <AvertissementsSegment scene={scene} segment={seg} />
@@ -293,7 +296,8 @@ export default function Ecrire() {
 
       <div className="ligne-entre" style={{ marginTop: 16 }}>
         <button className="bouton" onClick={ajouterSegment}>
-          ⌖ Nouveau segment
+          <Plus size={15} strokeWidth={1.75} />
+          Nouveau segment
         </button>
         <button
           className="bouton"

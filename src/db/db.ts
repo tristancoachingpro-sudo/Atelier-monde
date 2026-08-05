@@ -10,8 +10,9 @@ import type { ModeleRoue, RoueNommee } from "@/types/roue";
 import type { PointDeSync } from "@/types/sync";
 import type { Univers } from "@/types/univers";
 import type { AvertissementIgnore } from "@/types/avertissements";
+import type { EvenementJournal } from "@/types/journal";
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export interface BackupMeta {
   id: string;
@@ -35,6 +36,7 @@ class AtelierDB extends Dexie {
   univers!: EntityTable<Univers, "id">;
   avertissementsIgnores!: EntityTable<AvertissementIgnore, "cle">;
   backups!: EntityTable<BackupMeta, "id">;
+  journalMonde!: EntityTable<EvenementJournal, "id">;
 
   constructor() {
     super("atelier-de-monde");
@@ -54,6 +56,24 @@ class AtelierDB extends Dexie {
       univers: "id",
       avertissementsIgnores: "cle",
       backups: "id, creeLe",
+    });
+    this.version(2).stores({
+      entites: "id, type, parentId, origineId, archive, nom",
+      scenes: "id, arcId, archive, titre",
+      arcs: "id, archive, statut",
+      statDefinitions: "id, archive, nom",
+      etatDefinitions: "id, archive, nom",
+      etatAppliques: "id, etatDefId, cibleId, sceneId, actif",
+      relations: "id, sourceId, cibleId, type",
+      calendriers: "id, planeteId",
+      ambiances: "id, nom",
+      modelesRoue: "id, nom",
+      rouesNommees: "id, nom",
+      pointsDeSync: "id, horlogeA, horlogeB, sceneId, entiteId",
+      univers: "id",
+      avertissementsIgnores: "cle",
+      backups: "id, creeLe",
+      journalMonde: "id, creeLe",
     });
   }
 }
