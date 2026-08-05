@@ -7,6 +7,7 @@ import { habitantsActuels } from "@/lib/position";
 import { NIVEAUX_LIEU, type Entite, type NiveauLieu } from "@/types/entites";
 import MenuEntite from "@/components/entite/MenuEntite";
 import { useAppuiLong } from "@/hooks/useAppuiLong";
+import { ID_MONDE } from "@/lib/monde";
 
 const COULEUR_NIVEAU: Record<string, string> = {
   region: "#6ac98f",
@@ -35,7 +36,7 @@ interface NoeudCarte {
 
 export default function Carte() {
   const navigate = useNavigate();
-  const lieux = useLiveQuery(() => db.entites.filter((e) => e.type === "lieu" && !e.archive).toArray(), []) ?? [];
+  const lieux = useLiveQuery(() => db.entites.filter((e) => e.type === "lieu" && e.id !== ID_MONDE && !e.archive).toArray(), []) ?? [];
 
   /** nœud dans lequel on se trouve ; undefined = racine d'Eirval */
   const [courantId, setCourantId] = useState<string | undefined>(undefined);

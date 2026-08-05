@@ -1,10 +1,11 @@
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Landmark } from "lucide-react";
+import { Landmark, CalendarClock, ChevronRight } from "lucide-react";
 import { db } from "@/db/db";
 import { useTypesEntite } from "@/hooks/useTypesEntite";
 import { motsDuTexte } from "@/types/textes";
 import { IconeType } from "@/lib/iconesTypes";
+import { ID_MONDE } from "@/lib/monde";
 import LoreFixe from "./LoreFixe";
 import JournalMonde from "./JournalMonde";
 
@@ -24,6 +25,18 @@ export default function Eirval() {
   return (
     <div className="ecran conteneur">
       <LoreFixe />
+
+      <div
+        className="carte-ui ligne-entre"
+        style={{ marginTop: 12, cursor: "pointer" }}
+        onClick={() => navigate(`/fiche/${ID_MONDE}`)}
+      >
+        <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <CalendarClock size={16} strokeWidth={1.75} />
+          Fiche d'Eirval — calendrier, régions, notes détaillées
+        </span>
+        <ChevronRight size={16} strokeWidth={1.75} />
+      </div>
 
       <JournalMonde />
 

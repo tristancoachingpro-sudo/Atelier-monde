@@ -6,6 +6,7 @@ import type { DateJeu } from "@/types/temps";
 import { calendrierDeLieu, formaterDate } from "@/lib/calendrier";
 import { useEffect } from "react";
 import type { Calendrier } from "@/types/calendrier";
+import { ID_MONDE } from "@/lib/monde";
 
 interface Props {
   lieuId?: string;
@@ -22,7 +23,7 @@ export default function SelecteurLieuDate({ lieuId, date, onValider, onAnnuler }
   const [heure, setHeure] = useState<number | undefined>(date?.heure);
   const [cal, setCal] = useState<Calendrier | undefined>();
 
-  const lieux = useLiveQuery(() => db.entites.filter((e) => e.type === "lieu" && !e.archive).toArray(), []) ?? [];
+  const lieux = useLiveQuery(() => db.entites.filter((e) => e.type === "lieu" && e.id !== ID_MONDE && !e.archive).toArray(), []) ?? [];
   const filtres = recherche
     ? lieux.filter((l) => l.nom.toLowerCase().includes(recherche.toLowerCase()))
     : lieux;

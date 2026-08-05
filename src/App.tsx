@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Routes, Route } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { db, assurerUnivers, assurerSectionsInitiales, assurerTypesInitiaux } from "@/db/db";
+import { db, assurerUnivers, assurerSectionsInitiales, assurerTypesInitiaux, assurerEntiteMonde } from "@/db/db";
 import { snapshotQuotidienSiNecessaire } from "@/db/backups";
 import { RoueProvider, useRoue } from "@/state/RoueContext";
 import { CreationRapideProvider } from "@/state/CreationRapideContext";
@@ -68,6 +68,7 @@ export default function App() {
       await assurerUnivers();
       await assurerTypesInitiaux();
       await assurerSectionsInitiales();
+      await assurerEntiteMonde();
       await snapshotQuotidienSiNecessaire();
       setPret(true);
     })();

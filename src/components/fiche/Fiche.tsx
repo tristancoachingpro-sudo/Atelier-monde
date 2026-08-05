@@ -14,6 +14,7 @@ import BacklinksSection from "./BacklinksSection";
 import EtatActuelSection from "./EtatActuelSection";
 import SectionLieu from "./SectionLieu";
 import { useTypesEntite } from "@/hooks/useTypesEntite";
+import { ID_MONDE } from "@/lib/monde";
 
 export default function Fiche() {
   const { labelDe } = useTypesEntite();
@@ -26,26 +27,32 @@ export default function Fiche() {
 
   if (!entite) return null;
 
+  const estMonde = entite.id === ID_MONDE;
+
   return (
     <div className="ecran conteneur">
       <div className="ligne-entre" style={{ marginBottom: 4 }}>
-        <span className="texte-att">{labelDe(entite.type)}</span>
+        <span className="texte-att">{estMonde ? "Eirval" : labelDe(entite.type)}</span>
         <div style={{ display: "flex", gap: 6 }}>
-          <button
-            className="bouton-icone"
-            aria-label={entite.epingle ? "Retirer des favoris" : "Épingler au Codex"}
-            style={entite.epingle ? { borderColor: "var(--accent)" } : undefined}
-            onClick={() => mettreAJourEntite(entite.id, { epingle: !entite.epingle })}
-          >
-            <Star size={18} strokeWidth={1.6} fill={entite.epingle ? "var(--accent)" : "none"} color={entite.epingle ? "var(--accent)" : "currentColor"} />
-          </button>
+          {!estMonde && (
+            <button
+              className="bouton-icone"
+              aria-label={entite.epingle ? "Retirer des favoris" : "Épingler au Codex"}
+              style={entite.epingle ? { borderColor: "var(--accent)" } : undefined}
+              onClick={() => mettreAJourEntite(entite.id, { epingle: !entite.epingle })}
+            >
+              <Star size={18} strokeWidth={1.6} fill={entite.epingle ? "var(--accent)" : "none"} color={entite.epingle ? "var(--accent)" : "currentColor"} />
+            </button>
+          )}
           <button className="bouton" onClick={() => setDateAffichage(dateAffichage ? undefined : { an: 0, jour: 1 })}>
             <CalendarDays size={15} strokeWidth={1.6} />
             {dateAffichage ? "Retour au présent" : "Voir à une date"}
           </button>
-          <button className="bouton-icone" onClick={() => setMenuOuvert(true)} aria-label="Actions">
-            <MoreHorizontal size={18} strokeWidth={1.75} />
-          </button>
+          {!estMonde && (
+            <button className="bouton-icone" onClick={() => setMenuOuvert(true)} aria-label="Actions">
+              <MoreHorizontal size={18} strokeWidth={1.75} />
+            </button>
+          )}
         </div>
       </div>
 
@@ -111,12 +118,14 @@ export default function Fiche() {
         />
       </div>
 
-      <button className="bouton" onClick={() => setMenuOuvert(true)}>
-        <MoreHorizontal size={16} strokeWidth={1.75} />
-        Renommer · changer de type · archiver · supprimer
-      </button>
+      {!estMonde && (
+        <button className="bouton" onClick={() => setMenuOuvert(true)}>
+          <MoreHorizontal size={16} strokeWidth={1.75} />
+          Renommer · changer de type · archiver · supprimer
+        </button>
+      )}
 
-      {menuOuvert && (
+      {menuOuvert && !estMonde && (
         <MenuEntite
           entite={entite}
           onFermer={() => setMenuOuvert(false)}

@@ -8,6 +8,7 @@ import { sousArbre, enfantsDirects } from "@/lib/entites";
 import { habitantsActuels } from "@/lib/position";
 import { genId, maintenant } from "@/lib/id";
 import { calendrierParDefaut } from "@/types/calendrier";
+import { ID_MONDE } from "@/lib/monde";
 
 export default function SectionLieu({ entite }: { entite: Entite }) {
   const navigate = useNavigate();
@@ -46,53 +47,62 @@ export default function SectionLieu({ entite }: { entite: Entite }) {
     (l) => l.id !== entite.id && !descendants.includes(l.id),
   );
 
+  const estMonde = entite.id === ID_MONDE;
+
   return (
     <>
-      <div className="carte-ui" style={{ marginBottom: 16 }}>
-        <div className="titre-h2">Position</div>
+      {!estMonde && (
+        <div className="carte-ui" style={{ marginBottom: 16 }}>
+          <div className="titre-h2">Position</div>
 
-        <div className="texte-att" style={{ marginBottom: 4 }}>
-          Niveau
-        </div>
-        <select
-          aria-label="Niveau"
-          className="champ"
-          value={entite.niveau ?? "lieu"}
-          onChange={(e) => changerNiveau(e.target.value as NiveauLieu)}
-          style={{ marginBottom: 10 }}
-        >
-          {NIVEAUX_LIEU.map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
+          <div className="texte-att" style={{ marginBottom: 4 }}>
+            Niveau
+          </div>
+          <select
+            aria-label="Niveau"
+            className="champ"
+            value={entite.niveau ?? "lieu"}
+            onChange={(e) => changerNiveau(e.target.value as NiveauLieu)}
+            style={{ marginBottom: 10 }}
+          >
+            {NIVEAUX_LIEU.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
 
-        <div className="texte-att" style={{ marginBottom: 4 }}>
-          Contenu dans
+          <div className="texte-att" style={{ marginBottom: 4 }}>
+            Contenu dans
+          </div>
+          <select
+            aria-label="Parent"
+            className="champ"
+            value={entite.parentId ?? ""}
+            onChange={(e) => changerParent(e.target.value)}
+          >
+            <option value="">— Aucun (à la racine) —</option>
+            {parentsPossibles.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.nom} ({l.niveau ?? "lieu"})
+              </option>
+            ))}
+          </select>
+          <div className="texte-att" style={{ marginTop: 6, fontSize: "0.8rem" }}>
+            C'est ce qui construit l'arbre : un lieu rattaché à un autre n'apparaît sur la carte qu'une
+            fois qu'on est entré dans celui-ci. Sans parent choisi, un lieu se rattache à Eirval.
+          </div>
         </div>
-        <select
-          aria-label="Parent"
-          className="champ"
-          value={entite.parentId ?? ""}
-          onChange={(e) => changerParent(e.target.value)}
-        >
-          <option value="">— Aucun (à la racine) —</option>
-          {parentsPossibles.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.nom} ({l.niveau ?? "lieu"})
-            </option>
-          ))}
-        </select>
-        <div className="texte-att" style={{ marginTop: 6, fontSize: "0.8rem" }}>
-          C'est ce qui construit l'arbre : un lieu rattaché à un autre n'apparaît sur la carte qu'une
-          fois qu'on est entré dans celui-ci.
-        </div>
-      </div>
+      )}
 
       {!entite.parentId && (
         <div className="carte-ui" style={{ marginBottom: 16 }}>
           <div className="titre-h2">Calendrier</div>
+          {estMonde && (
+            <div className="texte-att" style={{ marginBottom: 8 }}>
+              L'horloge partagée par tous les lieux d'Eirval qui n'ont pas leur propre calendrier.
+            </div>
+          )}
           {calendrier ? (
             <div className="texte-att">
               {calendrier.nomEre ?? "An"} · {calendrier.joursParAn} jours/an · {calendrier.heuresParJour} h/jour
@@ -107,7 +117,7 @@ export default function SectionLieu({ entite }: { entite: Entite }) {
 
       {enfants.length > 0 && (
         <div className="carte-ui" style={{ marginBottom: 16 }}>
-          <div className="titre-h2">Sous-arbre</div>
+          <div className="titre-h2">{estMonde ? "Régions et lieux" : "Sous-arbre"}</div>
           <div className="liste-simple">
             {enfants.map((e) => (
               <div key={e.id} className="pastille" style={{ cursor: "pointer" }} onClick={() => navigate(`/fiche/${e.id}`)}>
