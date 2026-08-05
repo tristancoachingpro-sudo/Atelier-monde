@@ -4,7 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/db";
 import { LABEL_TYPE, type TypeEntite } from "@/types/entites";
 
-const TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "pouvoir", "objet", "espece", "axiome"];
+const TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "religion", "culture", "pouvoir", "objet", "espece", "axiome"];
 
 export default function Recherche() {
   const navigate = useNavigate();

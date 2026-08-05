@@ -1,10 +1,12 @@
 import { NavLink } from "react-router-dom";
+import { Globe, Feather, Hourglass, Compass, BookOpen } from "lucide-react";
 
 const ITEMS = [
-  { to: "/ecrire/nouvelle", label: "Écrire", icone: "✎" },
-  { to: "/chronologie", label: "Chronologie", icone: "⏱" },
-  { to: "/carte", label: "Carte", icone: "🗺" },
-  { to: "/codex", label: "Codex", icone: "📖" },
+  { to: "/", label: "Eirval", icone: Globe, exact: true },
+  { to: "/ecrire", label: "Écrire", icone: Feather, exact: false },
+  { to: "/chronologie", label: "Chronologie", icone: Hourglass, exact: false },
+  { to: "/carte", label: "Carte", icone: Compass, exact: false },
+  { to: "/codex", label: "Codex", icone: BookOpen, exact: false },
 ];
 
 export default function BarreBasse() {
@@ -14,9 +16,10 @@ export default function BarreBasse() {
         <NavLink
           key={it.to}
           to={it.to}
-          className={({ isActive }) => (isActive || (it.to.startsWith("/ecrire") && location.hash.startsWith("#/ecrire")) ? "actif" : "")}
+          end={it.exact}
+          className={({ isActive }) => (isActive || (it.to === "/ecrire" && location.hash.startsWith("#/ecrire")) ? "actif" : "")}
         >
-          <span className="icone">{it.icone}</span>
+          <it.icone />
           <span>{it.label}</span>
         </NavLink>
       ))}

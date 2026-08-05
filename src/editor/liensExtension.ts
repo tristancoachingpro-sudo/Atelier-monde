@@ -37,7 +37,7 @@ export function creerExtensionLiens(ref: LiensRef) {
 
         if (saisie.trim().length > 0) {
           options.push({
-            label: `✎ Créer « ${saisie.trim()} »`,
+            label: `+ Créer « ${saisie.trim()} »`,
             detail: "nouvelle entité",
             apply: (view: import("@codemirror/view").EditorView, _c: unknown, from: number, to: number) => {
               const texte = `${saisie.trim()}]]`;

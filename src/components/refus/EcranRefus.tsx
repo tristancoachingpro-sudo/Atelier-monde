@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import type { Refus } from "@/types/refus";
 
 export default function EcranRefus({ refus, onFermer }: { refus: Refus; onFermer: () => void }) {
@@ -27,7 +28,8 @@ export default function EcranRefus({ refus, onFermer }: { refus: Refus; onFermer
                       navigate(`/ecrire/${l.sceneId}`);
                     }}
                   >
-                    → {l.label}
+                    <ArrowRight size={14} strokeWidth={1.75} style={{ marginRight: 4, verticalAlign: "-2px" }} />
+                    {l.label}
                   </button>
                 </div>
               ))}

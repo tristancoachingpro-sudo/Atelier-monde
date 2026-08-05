@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import { X } from "lucide-react";
 import { db } from "@/db/db";
 import { useRoue } from "@/state/RoueContext";
 import type { PartRoue } from "@/types/roue";
@@ -106,8 +107,8 @@ export default function Roue() {
       <div className="conteneur">
         <div className="ligne-entre" style={{ marginBottom: 12 }}>
           <h1 className="titre-h1">La roue</h1>
-          <button className="bouton-icone" onClick={fermerRoue}>
-            ×
+          <button className="bouton-icone" onClick={fermerRoue} aria-label="Fermer">
+            <X size={18} strokeWidth={1.75} />
           </button>
         </div>
 
@@ -169,17 +170,14 @@ export default function Roue() {
             <RoueSVG parts={parts} />
           </div>
           <div
+            className="roue-pointeur"
             style={{
               position: "absolute",
               top: -10,
               left: "50%",
               transform: "translateX(-50%)",
-              fontSize: "1.6rem",
-              color: "var(--accent)",
             }}
-          >
-            ▼
-          </div>
+          />
         </div>
 
         <div style={{ textAlign: "center", minHeight: 32, fontFamily: "var(--police-titre)", fontSize: "1.3rem", marginBottom: 16 }}>

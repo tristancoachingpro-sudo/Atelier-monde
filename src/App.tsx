@@ -13,7 +13,8 @@ import BoutonRoueFlottant from "@/components/layout/BoutonRoueFlottant";
 import PanneauCreationRapide from "@/components/layout/PanneauCreationRapide";
 import Roue from "@/components/roue/Roue";
 
-import Accueil from "@/components/accueil/Accueil";
+import Eirval from "@/components/eirval/Eirval";
+import EcrireAccueil from "@/components/ecrire/EcrireAccueil";
 import Ecrire from "@/components/ecrire/Ecrire";
 import Fiche from "@/components/fiche/Fiche";
 import Chronologie from "@/components/chronologie/Chronologie";
@@ -34,7 +35,8 @@ function Layout() {
       {tiroirOuvert && <TiroirGauche onFermer={() => setTiroirOuvert(false)} />}
 
       <Routes>
-        <Route path="/" element={<Accueil />} />
+        <Route path="/" element={<Eirval />} />
+        <Route path="/ecrire" element={<EcrireAccueil />} />
         <Route path="/ecrire/:sceneId" element={<Ecrire />} />
         <Route path="/fiche/:id" element={<Fiche />} />
         <Route path="/chronologie" element={<Chronologie />} />

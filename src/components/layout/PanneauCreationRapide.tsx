@@ -4,7 +4,7 @@ import { useCreationRapide } from "@/state/CreationRapideContext";
 import { creerEntite } from "@/lib/entites";
 import { LABEL_TYPE, type TypeEntite } from "@/types/entites";
 
-const TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "pouvoir", "objet", "espece", "axiome"];
+const TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "religion", "culture", "pouvoir", "objet", "espece", "axiome"];
 
 export default function PanneauCreationRapide() {
   const { ouverte, typeSuggere, fermerCreation } = useCreationRapide();

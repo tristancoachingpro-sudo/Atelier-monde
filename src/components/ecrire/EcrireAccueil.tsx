@@ -1,9 +1,10 @@
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import { Feather, PenLine } from "lucide-react";
 import { db } from "@/db/db";
 import { estBrouillon } from "@/types/scenes";
 
-export default function Accueil() {
+export default function EcrireAccueil() {
   const navigate = useNavigate();
   const scenes = useLiveQuery(() => db.scenes.filter((s) => !s.archive).toArray(), []) ?? [];
   const arcs = useLiveQuery(() => db.arcs.filter((a) => !a.archive && a.statut === "en cours").toArray(), []) ?? [];
@@ -13,7 +14,10 @@ export default function Accueil() {
 
   return (
     <div className="ecran conteneur">
-      <h1 className="titre-h1">Atelier de Monde</h1>
+      <h1 className="titre-h1" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <Feather size={26} strokeWidth={1.6} />
+        Écrire
+      </h1>
 
       {derniereScene ? (
         <div className="carte-ui" style={{ marginBottom: 20, cursor: "pointer" }} onClick={() => navigate(`/ecrire/${derniereScene.id}`)}>
@@ -21,10 +25,16 @@ export default function Accueil() {
           <div style={{ fontFamily: "var(--police-titre)", fontSize: "1.2rem" }}>{derniereScene.titre}</div>
         </div>
       ) : (
-        <div className="carte-ui" style={{ marginBottom: 20, cursor: "pointer" }} onClick={() => navigate("/ecrire/nouvelle")}>
+        <div className="carte-ui" style={{ marginBottom: 20, cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }} onClick={() => navigate("/ecrire/nouvelle")}>
+          <PenLine size={18} />
           Page blanche. Commence à écrire.
         </div>
       )}
+
+      <button className="bouton bouton-accent" style={{ marginBottom: 20 }} onClick={() => navigate("/ecrire/nouvelle")}>
+        <PenLine size={16} />
+        Nouvelle scène
+      </button>
 
       {brouillons.length > 0 && (
         <>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import { ArrowLeft } from "lucide-react";
 import { db } from "@/db/db";
 import { LABEL_TYPE, TEMPLATES } from "@/types/entites";
 import { texteAuDate } from "@/types/champs";
@@ -45,7 +46,8 @@ export default function CodexFiche() {
     <div className="ecran" style={style}>
       <div className="conteneur">
         <button className="bouton" style={{ marginBottom: 12 }} onClick={() => navigate("/codex")}>
-          ← Codex
+          <ArrowLeft size={15} strokeWidth={1.75} />
+          Codex
         </button>
         <div className="texte-att">{LABEL_TYPE[entite.type]}</div>
         <h1 style={{ fontFamily: ambiance.policeTitre, fontSize: "1.8rem", marginBottom: 16, color: ambiance.couleurAccent }}>{entite.nom}</h1>
