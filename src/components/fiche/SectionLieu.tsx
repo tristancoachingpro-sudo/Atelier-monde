@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { db } from "@/db/db";
 import type { Entite, NiveauLieu } from "@/types/entites";
 import { NIVEAUX_LIEU } from "@/types/entites";
@@ -104,9 +104,17 @@ export default function SectionLieu({ entite }: { entite: Entite }) {
             </div>
           )}
           {calendrier ? (
-            <div className="texte-att">
-              {calendrier.nomEre ?? "An"} · {calendrier.joursParAn} jours/an · {calendrier.heuresParJour} h/jour
-            </div>
+            <>
+              <div className="texte-att" style={{ marginBottom: 8 }}>
+                {calendrier.nomEre ?? "An"} · {calendrier.joursParAn} jours/an · {calendrier.heuresParJour} h/jour
+                {calendrier.mois && calendrier.mois.length > 0 && ` · ${calendrier.mois.length} mois`}
+                {calendrier.saisons && calendrier.saisons.length > 0 && ` · ${calendrier.saisons.length} saisons`}
+                {calendrier.nomsJours && calendrier.nomsJours.length > 0 && ` · semaine de ${calendrier.nomsJours.length} jours`}
+              </div>
+              <Link to="/parametres/calendriers" className="bouton" style={{ textDecoration: "none", display: "inline-flex" }}>
+                Modifier le calendrier
+              </Link>
+            </>
           ) : (
             <button className="bouton" onClick={creerCalendrier}>
               Créer un calendrier

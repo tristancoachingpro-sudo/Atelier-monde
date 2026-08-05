@@ -49,23 +49,48 @@ export async function maintenantHorloge(racineId: string): Promise<DateJeu | und
   return max;
 }
 
-/** Formate une date selon le calendrier : jour solaire n°X, ou via mois/noms si définis. */
+/** Nom de la saison en cours à ce jour de l'année, si des saisons sont définies. */
+function nomSaison(cal: Calendrier | undefined, jour: number): string | undefined {
+  if (!cal?.saisons || cal.saisons.length === 0) return undefined;
+  let reste = jour;
+  for (const s of cal.saisons) {
+    if (reste <= s.longueur) return s.nom;
+    reste -= s.longueur;
+  }
+  return cal.saisons[cal.saisons.length - 1]?.nom;
+}
+
+/** Nom du jour de la semaine, si un cycle de jours est défini. Le cycle se poursuit sans se
+ * réinitialiser d'une année sur l'autre. */
+function nomJourSemaine(cal: Calendrier | undefined, an: number, jour: number): string | undefined {
+  if (!cal?.nomsJours || cal.nomsJours.length === 0) return undefined;
+  const joursParAn = cal.joursParAn || 1;
+  const absolu = an * joursParAn + (jour - 1);
+  const idx = ((absolu % cal.nomsJours.length) + cal.nomsJours.length) % cal.nomsJours.length;
+  return cal.nomsJours[idx];
+}
+
+/** Formate une date selon le calendrier : jour solaire n°X, ou via mois/saisons/jours si définis. */
 export function formaterDate(cal: Calendrier | undefined, d: DateJeu): string {
   const ere = cal?.nomEre ?? "An";
   const heureTxt = d.heure !== undefined ? `, ${d.heure}h` : "";
+  const jourSemaine = nomJourSemaine(cal, d.an, d.jour);
+  const prefixeJour = jourSemaine ? `${jourSemaine} ` : "";
+  const saison = nomSaison(cal, d.jour);
+  const suffixeSaison = saison ? ` (${saison})` : "";
 
   if (!cal || !cal.mois || cal.mois.length === 0) {
-    return `${ere} ${d.an}, jour solaire n° ${d.jour}${heureTxt}`;
+    return `${prefixeJour}${ere} ${d.an}, jour solaire n° ${d.jour}${suffixeSaison}${heureTxt}`;
   }
 
   let reste = d.jour;
   for (const m of cal.mois) {
     if (reste <= m.longueur) {
-      return `${m.nom} ${reste}, ${ere} ${d.an}${heureTxt}`;
+      return `${prefixeJour}${m.nom} ${reste}, ${ere} ${d.an}${suffixeSaison}${heureTxt}`;
     }
     reste -= m.longueur;
   }
-  return `${ere} ${d.an}, jour solaire n° ${d.jour}${heureTxt}`;
+  return `${prefixeJour}${ere} ${d.an}, jour solaire n° ${d.jour}${suffixeSaison}${heureTxt}`;
 }
 
 export function dateValide(cal: Calendrier | undefined, d: DateJeu): boolean {
