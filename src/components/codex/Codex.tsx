@@ -7,6 +7,7 @@ import EntiteCliquable from "@/components/entite/EntiteCliquable";
 import { useTypesEntite } from "@/hooks/useTypesEntite";
 import { IconeType } from "@/lib/iconesTypes";
 import { ID_MONDE } from "@/lib/monde";
+import { tagsPopulaires } from "@/lib/entites";
 
 export default function Codex() {
   const { labelDe, symboleDe, ids: TYPES } = useTypesEntite();
@@ -14,16 +15,29 @@ export default function Codex() {
   const [searchParams, setSearchParams] = useSearchParams();
   const filtre = (searchParams.get("type") as TypeEntite | null) ?? "";
   const niveau = searchParams.get("niveau");
+  const tagActif = searchParams.get("tag") ?? "";
+  const tagsFrequents = useLiveQuery(() => tagsPopulaires(15), []) ?? [];
 
   const entites = useLiveQuery(() => db.entites.filter((e) => e.id !== ID_MONDE && !e.archive).toArray(), []) ?? [];
   const epingles = entites.filter((e) => e.epingle).sort((a, b) => a.nom.localeCompare(b.nom));
 
   let filtrees = filtre ? entites.filter((e) => e.type === filtre) : entites;
   if (niveau) filtrees = filtrees.filter((e) => e.niveau === niveau);
+  if (tagActif) filtrees = filtrees.filter((e) => (e.tags ?? []).includes(tagActif));
 
   function choisirFiltre(t: TypeEntite | "") {
-    if (!t) setSearchParams({});
-    else setSearchParams({ type: t });
+    const params = new URLSearchParams(searchParams);
+    params.delete("niveau");
+    if (t) params.set("type", t);
+    else params.delete("type");
+    setSearchParams(params);
+  }
+
+  function choisirTag(t: string) {
+    const params = new URLSearchParams(searchParams);
+    if (t && t !== tagActif) params.set("tag", t);
+    else params.delete("tag");
+    setSearchParams(params);
   }
 
   return (
@@ -55,6 +69,25 @@ export default function Codex() {
           </button>
         ))}
       </div>
+
+      {tagsFrequents.length > 0 && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 16 }}>
+          {tagsFrequents.map((t) => (
+            <button
+              key={t}
+              className="pastille"
+              style={
+                tagActif === t
+                  ? { border: "1px solid var(--accent)", color: "var(--accent)" }
+                  : { border: "1px solid transparent" }
+              }
+              onClick={() => choisirTag(t)}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="liste-simple">
         {filtrees

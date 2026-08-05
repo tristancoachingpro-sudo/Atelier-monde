@@ -28,6 +28,7 @@ export async function creerEntite(opts: CreationEntite): Promise<Entite> {
     origineId: opts.type !== "lieu" ? opts.origineId : undefined,
     champs: {},
     stats: {},
+    tags: [],
     notesEnVrac: "",
     archive: false,
     creeLe: now,
@@ -191,6 +192,25 @@ export async function supprimerDefinitivement(id: string): Promise<void> {
   );
 
   await recalculerPointsDeSync();
+}
+
+/** Tous les tags déjà utilisés dans la base, triés alphabétiquement — sert l'autocomplétion. */
+export async function tagsConnus(): Promise<string[]> {
+  const toutes = await db.entites.filter((e) => !e.archive).toArray();
+  const set = new Set<string>();
+  for (const e of toutes) for (const t of e.tags ?? []) set.add(t);
+  return [...set].sort((a, b) => a.localeCompare(b));
+}
+
+/** Les tags les plus utilisés, par fréquence décroissante — sert le filtre du Codex. */
+export async function tagsPopulaires(limite = 15): Promise<string[]> {
+  const toutes = await db.entites.filter((e) => !e.archive).toArray();
+  const comptes = new Map<string, number>();
+  for (const e of toutes) for (const t of e.tags ?? []) comptes.set(t, (comptes.get(t) ?? 0) + 1);
+  return [...comptes.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limite)
+    .map(([t]) => t);
 }
 
 export async function enfantsDirects(parentId: string | undefined): Promise<Entite[]> {

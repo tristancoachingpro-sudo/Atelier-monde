@@ -15,7 +15,7 @@ import type { TypeDefinition } from "@/types/typesEntite";
 import type { Texte } from "@/types/textes";
 import type { EvenementJournal } from "@/types/journal";
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 export interface BackupMeta {
   id: string;
@@ -75,6 +75,12 @@ class AtelierDB extends Dexie {
 
     this.version(4).stores({
       journalMonde: "id, creeLe",
+    });
+
+    // Champs optionnels ajoutés aux interfaces existantes (tags, typeChamp, imageDataUrl…) ne
+    // nécessitent pas d'upgrade function ; seul l'index multi-entrée sur les tags le justifie ici.
+    this.version(5).stores({
+      entites: "id, type, parentId, origineId, archive, nom, *tags",
     });
   }
 }

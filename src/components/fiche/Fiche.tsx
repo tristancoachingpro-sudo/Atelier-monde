@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { CalendarDays, MoreHorizontal, Star, X } from "lucide-react";
 import { db } from "@/db/db";
-import { mettreAJourEntite } from "@/lib/entites";
+import { mettreAJourEntite, tagsConnus } from "@/lib/entites";
 import MenuEntite from "@/components/entite/MenuEntite";
 import type { DateJeu } from "@/types/temps";
 import SelecteurDateJeu from "@/components/temps/SelecteurDateJeu";
@@ -28,6 +28,8 @@ export default function Fiche() {
   const [editionNom, setEditionNom] = useState(false);
   const [menuOuvert, setMenuOuvert] = useState(false);
   const [nouvelAlias, setNouvelAlias] = useState("");
+  const [nouveauTag, setNouveauTag] = useState("");
+  const tagsSuggeres = useLiveQuery(() => tagsConnus(), []) ?? [];
 
   if (!entite) return null;
 
@@ -43,6 +45,18 @@ export default function Fiche() {
   function retirerAlias(a: string) {
     if (!entite) return;
     mettreAJourEntite(entite.id, { alias: entite.alias.filter((x) => x !== a) });
+  }
+
+  function ajouterTag() {
+    const propre = nouveauTag.trim();
+    if (!propre || !entite || (entite.tags ?? []).includes(propre)) return;
+    mettreAJourEntite(entite.id, { tags: [...(entite.tags ?? []), propre] });
+    setNouveauTag("");
+  }
+
+  function retirerTag(t: string) {
+    if (!entite) return;
+    mettreAJourEntite(entite.id, { tags: (entite.tags ?? []).filter((x) => x !== t) });
   }
 
   return (
@@ -112,6 +126,35 @@ export default function Fiche() {
           <div className="texte-att" style={{ marginTop: 4, fontSize: "0.8rem" }}>
             Ces noms permettent de retrouver l'entité dans la recherche et de la lier dans un texte.
           </div>
+        </div>
+      )}
+
+      {!estMonde && !dateAffichage && (
+        <div style={{ marginBottom: 16 }}>
+          <div className="texte-att" style={{ marginBottom: 4 }}>
+            Tags
+          </div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
+            {(entite.tags ?? []).map((t) => (
+              <span key={t} className="pastille">
+                {t}
+                <X size={12} strokeWidth={1.75} style={{ cursor: "pointer" }} onClick={() => retirerTag(t)} />
+              </span>
+            ))}
+          </div>
+          <input
+            className="champ"
+            list="tags-connus"
+            placeholder="Ajouter un tag…"
+            value={nouveauTag}
+            onChange={(e) => setNouveauTag(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && ajouterTag()}
+          />
+          <datalist id="tags-connus">
+            {tagsSuggeres.map((t) => (
+              <option key={t} value={t} />
+            ))}
+          </datalist>
         </div>
       )}
 

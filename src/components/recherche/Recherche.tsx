@@ -7,6 +7,7 @@ import EntiteCliquable from "@/components/entite/EntiteCliquable";
 import { useTypesEntite } from "@/hooks/useTypesEntite";
 import { ID_MONDE } from "@/lib/monde";
 import { normaliser } from "@/lib/normaliser";
+import { tagsPopulaires } from "@/lib/entites";
 
 
 export default function Recherche() {
@@ -14,19 +15,23 @@ export default function Recherche() {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [filtre, setFiltre] = useState<TypeEntite | "">("");
+  const [tagFiltre, setTagFiltre] = useState("");
 
   const entites = useLiveQuery(() => db.entites.filter((e) => e.id !== ID_MONDE && !e.archive).toArray(), []) ?? [];
   const scenes = useLiveQuery(() => db.scenes.filter((s) => !s.archive).toArray(), []) ?? [];
   const textes = useLiveQuery(() => db.textes.filter((t) => !t.archive).toArray(), []) ?? [];
+  const tagsFrequents = useLiveQuery(() => tagsPopulaires(15), []) ?? [];
 
   const ql = normaliser(q);
-  const entitesTrouvees = ql
-    ? entites.filter(
-        (e) =>
-          (!filtre || e.type === filtre) &&
-          (normaliser(e.nom).includes(ql) || e.alias.some((a) => normaliser(a).includes(ql))),
-      )
-    : [];
+  const entitesTrouvees = entites.filter(
+    (e) =>
+      (!filtre || e.type === filtre) &&
+      (!tagFiltre || (e.tags ?? []).includes(tagFiltre)) &&
+      (!ql ||
+        normaliser(e.nom).includes(ql) ||
+        e.alias.some((a) => normaliser(a).includes(ql)) ||
+        (e.tags ?? []).some((t) => normaliser(t).includes(ql))),
+  );
   const scenesTrouvees = ql
     ? scenes.filter(
         (s) =>
@@ -57,7 +62,26 @@ export default function Recherche() {
         ))}
       </div>
 
-      {ql && (
+      {tagsFrequents.length > 0 && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 16 }}>
+          {tagsFrequents.map((t) => (
+            <button
+              key={t}
+              className="pastille"
+              style={
+                tagFiltre === t
+                  ? { border: "1px solid var(--accent)", color: "var(--accent)" }
+                  : { border: "1px solid transparent" }
+              }
+              onClick={() => setTagFiltre((prev) => (prev === t ? "" : t))}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {(ql || tagFiltre) && (
         <>
           <div className="titre-h2">Entités</div>
           <div className="liste-simple" style={{ marginBottom: 16 }}>
