@@ -5,6 +5,7 @@ import { db } from "@/db/db";
 import type { TypeEntite } from "@/types/entites";
 import EntiteCliquable from "@/components/entite/EntiteCliquable";
 import { useTypesEntite } from "@/hooks/useTypesEntite";
+import { IconeType } from "@/lib/iconesTypes";
 
 export default function Codex() {
   const { labelDe, symboleDe, ids: TYPES } = useTypesEntite();
@@ -35,7 +36,7 @@ export default function Codex() {
         <div className="codex-epingles">
           {epingles.map((e) => (
             <EntiteCliquable key={e.id} entite={e} className="codex-epingle-item" onClic={() => navigate(`/codex/${e.id}`)}>
-              <span className="symbole">{symboleDe(e.type) || "•"}</span>
+              <IconeType type={e.type} symbole={symboleDe(e.type)} size={20} />
               <span>{e.nom}</span>
             </EntiteCliquable>
           ))}
@@ -48,7 +49,8 @@ export default function Codex() {
         </button>
         {TYPES.map((t) => (
           <button key={t} className="bouton" style={filtre === t && !niveau ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined} onClick={() => choisirFiltre(t)}>
-            {symboleDe(t)} {labelDe(t)}
+            <IconeType type={t} symbole={symboleDe(t)} size={15} />
+            {labelDe(t)}
           </button>
         ))}
       </div>
@@ -68,8 +70,9 @@ export default function Codex() {
                 {e.epingle && <Star size={13} fill="var(--accent)" color="var(--accent)" />}
                 {e.nom}
               </span>
-              <span className="texte-att">
-                {symboleDe(e.type)} {labelDe(e.type)}
+              <span className="texte-att" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <IconeType type={e.type} symbole={symboleDe(e.type)} size={14} />
+                {labelDe(e.type)}
               </span>
             </EntiteCliquable>
           ))}

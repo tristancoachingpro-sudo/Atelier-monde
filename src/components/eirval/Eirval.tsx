@@ -4,6 +4,7 @@ import { Landmark } from "lucide-react";
 import { db } from "@/db/db";
 import { useTypesEntite } from "@/hooks/useTypesEntite";
 import { motsDuTexte } from "@/types/textes";
+import { IconeType } from "@/lib/iconesTypes";
 import LoreFixe from "./LoreFixe";
 import JournalMonde from "./JournalMonde";
 
@@ -32,7 +33,7 @@ export default function Eirval() {
       <div className="grille-tuiles" style={{ marginBottom: 24 }}>
         {types.map((t) => (
           <div key={t.id} className="tuile-codex" onClick={() => navigate(`/codex?type=${t.id}`)}>
-            <span className="symbole">{t.symbole || "•"}</span>
+            <IconeType type={t.id} symbole={t.symbole} size={22} />
             {t.nom}
           </div>
         ))}

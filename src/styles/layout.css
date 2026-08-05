@@ -179,11 +179,38 @@
 
 /* Eirval — section de lore fixe */
 .eirval-hero {
+  position: relative;
   background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, var(--fond-eleve)), var(--fond-eleve));
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
-  padding: 20px;
-  box-shadow: var(--ombre);
+  padding: 22px;
+  box-shadow: var(--ombre), inset 0 0 40px color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.eirval-hero::before,
+.eirval-hero::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  pointer-events: none;
+}
+
+.eirval-hero::before {
+  top: 7px;
+  left: 7px;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 3px 0 0 0;
+}
+
+.eirval-hero::after {
+  bottom: 7px;
+  right: 7px;
+  border-left: none;
+  border-top: none;
+  border-radius: 0 0 3px 0;
 }
 
 .eirval-hero-titre {
@@ -278,6 +305,7 @@
   text-align: center;
   font-size: 0.78rem;
   font-family: var(--police-ui);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--texte) 5%, transparent);
 }
 
 .tuile-codex:active {
@@ -287,11 +315,6 @@
 
 .tuile-codex svg {
   color: var(--accent);
-}
-
-.tuile-codex .symbole {
-  font-size: 1.4rem;
-  line-height: 1;
 }
 
 /* Eirval — stats en chiffres */
@@ -307,6 +330,7 @@
   border-radius: var(--rayon);
   padding: 14px 10px;
   text-align: center;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--texte) 5%, transparent);
 }
 
 .stat-tuile .valeur {
