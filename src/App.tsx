@@ -27,6 +27,7 @@ import Parametres from "@/components/parametres/Parametres";
 import Archives from "@/components/archives/Archives";
 import Recherche from "@/components/recherche/Recherche";
 import Arcs from "@/components/arcs/Arcs";
+import TableauView from "@/components/tableau/TableauView";
 
 function Layout() {
   const [tiroirOuvert, setTiroirOuvert] = useState(false);
@@ -52,6 +53,7 @@ function Layout() {
         <Route path="/archives" element={<Archives />} />
         <Route path="/recherche" element={<Recherche />} />
         <Route path="/arcs" element={<Arcs />} />
+        <Route path="/tableau" element={<TableauView />} />
       </Routes>
 
       <BarreBasse />

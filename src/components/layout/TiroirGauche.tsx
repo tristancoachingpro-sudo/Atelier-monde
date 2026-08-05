@@ -1,6 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
-import { Search, Settings, Archive } from "lucide-react";
+import { Search, Settings, Archive, Table2 } from "lucide-react";
 import { db } from "@/db/db";
 import type { Entite } from "@/types/entites";
 import EntiteCliquable from "@/components/entite/EntiteCliquable";
@@ -90,6 +90,17 @@ export default function TiroirGauche({ onFermer }: { onFermer: () => void }) {
         </div>
 
         <div style={{ borderTop: "1px solid var(--bordure)", paddingTop: 12 }}>
+          <div
+            className="arbre-noeud"
+            style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}
+            onClick={() => {
+              navigate("/tableau");
+              onFermer();
+            }}
+          >
+            <Table2 size={15} strokeWidth={1.75} />
+            Vue tableau
+          </div>
           <div
             className="arbre-noeud"
             style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}

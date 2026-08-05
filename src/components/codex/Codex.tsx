@@ -1,6 +1,6 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Star } from "lucide-react";
+import { Star, Table2 } from "lucide-react";
 import { db } from "@/db/db";
 import type { TypeEntite } from "@/types/entites";
 import EntiteCliquable from "@/components/entite/EntiteCliquable";
@@ -42,7 +42,13 @@ export default function Codex() {
 
   return (
     <div className="ecran conteneur">
-      <h1 className="titre-h1">Codex</h1>
+      <div className="ligne-entre">
+        <h1 className="titre-h1">Codex</h1>
+        <button className="bouton" onClick={() => navigate("/tableau")}>
+          <Table2 size={14} strokeWidth={1.75} />
+          Vue tableau
+        </button>
+      </div>
       <p className="texte-att" style={{ marginBottom: 16 }}>
         L'univers tel qu'il est, maintenant. Lecture seule.
       </p>
