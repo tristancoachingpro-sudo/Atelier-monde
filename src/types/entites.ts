@@ -39,6 +39,8 @@ export interface Entite {
   /** sections ajoutées à cette seule entité, en plus de celles de son type */
   sectionsPerso?: SectionPerso[];
 
+  epingle?: boolean; // favori, affiché en tête du Codex
+
   notesEnVrac: string;
   archive: boolean;
   creeLe: string;

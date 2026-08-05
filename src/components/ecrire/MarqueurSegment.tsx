@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import { MapPin } from "lucide-react";
 import { db } from "@/db/db";
 import type { DateJeu } from "@/types/temps";
 import { calendrierDeLieu, formaterDate } from "@/lib/calendrier";
@@ -51,7 +52,7 @@ export default function MarqueurSegment({ lieuId, date, onChange, ouvrirParDefau
         marginTop: 12,
       }}
     >
-      <span>⌖</span>
+      <MapPin size={14} strokeWidth={1.75} />
       {lieuId && date ? (
         <span>
           {lieu?.nom ?? "…"} — {formaterDate(cal, date)}

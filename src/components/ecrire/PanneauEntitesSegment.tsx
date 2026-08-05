@@ -1,5 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
+import { X } from "lucide-react";
 import { db } from "@/db/db";
 import type { Presence, RolePresence } from "@/types/scenes";
 import type { TypeEntite } from "@/types/entites";
@@ -86,7 +87,7 @@ export default function PanneauEntitesSegment({
                     mentionné
                   </button>
                   <button className="bouton-icone" onClick={() => onRetirer(p.entiteId)} aria-label="Retirer">
-                    ×
+                    <X size={16} strokeWidth={1.75} />
                   </button>
                 </div>
               </div>

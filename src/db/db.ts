@@ -13,8 +13,9 @@ import type { AvertissementIgnore } from "@/types/avertissements";
 import type { SectionDefinition } from "@/types/sections";
 import type { TypeDefinition } from "@/types/typesEntite";
 import type { Texte } from "@/types/textes";
+import type { EvenementJournal } from "@/types/journal";
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export interface BackupMeta {
   id: string;
@@ -41,6 +42,7 @@ class AtelierDB extends Dexie {
   sectionDefinitions!: EntityTable<SectionDefinition, "id">;
   typeDefinitions!: EntityTable<TypeDefinition, "id">;
   textes!: EntityTable<Texte, "id">;
+  journalMonde!: EntityTable<EvenementJournal, "id">;
 
   constructor() {
     super("atelier-de-monde");
@@ -69,6 +71,10 @@ class AtelierDB extends Dexie {
     this.version(3).stores({
       typeDefinitions: "id, archive, ordre",
       textes: "id, entiteId, categorie, archive, titre",
+    });
+
+    this.version(4).stores({
+      journalMonde: "id, creeLe",
     });
   }
 }

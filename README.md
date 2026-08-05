@@ -1,8 +1,9 @@
-# Atelier de Monde
+# Eirval
 
-PWA de worldbuilding personnel, mono-utilisateur, mono-univers, 100 % locale, mobile-first.
+PWA de worldbuilding personnel dédiée à Eirval, un unique monde médiéval-fantastique aux touches
+steampunk. Mono-utilisateur, mono-univers, 100 % locale, mobile-first.
 
-Un atelier d'écriture pour un seul univers de fiction, pensé pour créer le soir en mode détendu :
+Un atelier d'écriture pour cet unique univers de fiction, pensé pour créer le soir en mode détendu :
 aucune planification, aucune dette narrative, aucun rangement. Tout se crée au fil de l'écriture,
 à partir d'une page blanche totale.
 

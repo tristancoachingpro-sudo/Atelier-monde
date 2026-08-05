@@ -85,7 +85,7 @@ export function creerExtensionLiens(ref: LiensRef) {
 
         if (saisie.trim().length > 0) {
           limitees.push({
-            label: `✎ Créer « ${saisie.trim()} »`,
+            label: `+ Créer « ${saisie.trim()} »`,
             detail: "nouvelle entité",
             apply: appliquer(saisie.trim(), null, "creation"),
           });

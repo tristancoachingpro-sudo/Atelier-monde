@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import { CalendarDays, MoreHorizontal, Star } from "lucide-react";
 import { db } from "@/db/db";
 import { mettreAJourEntite } from "@/lib/entites";
 import MenuEntite from "@/components/entite/MenuEntite";
@@ -30,11 +31,20 @@ export default function Fiche() {
       <div className="ligne-entre" style={{ marginBottom: 4 }}>
         <span className="texte-att">{labelDe(entite.type)}</span>
         <div style={{ display: "flex", gap: 6 }}>
+          <button
+            className="bouton-icone"
+            aria-label={entite.epingle ? "Retirer des favoris" : "Épingler au Codex"}
+            style={entite.epingle ? { borderColor: "var(--accent)" } : undefined}
+            onClick={() => mettreAJourEntite(entite.id, { epingle: !entite.epingle })}
+          >
+            <Star size={18} strokeWidth={1.6} fill={entite.epingle ? "var(--accent)" : "none"} color={entite.epingle ? "var(--accent)" : "currentColor"} />
+          </button>
           <button className="bouton" onClick={() => setDateAffichage(dateAffichage ? undefined : { an: 0, jour: 1 })}>
-            📅 {dateAffichage ? "Retour au présent" : "Voir à une date"}
+            <CalendarDays size={15} strokeWidth={1.6} />
+            {dateAffichage ? "Retour au présent" : "Voir à une date"}
           </button>
           <button className="bouton-icone" onClick={() => setMenuOuvert(true)} aria-label="Actions">
-            ⋯
+            <MoreHorizontal size={18} strokeWidth={1.75} />
           </button>
         </div>
       </div>
@@ -102,7 +112,8 @@ export default function Fiche() {
       </div>
 
       <button className="bouton" onClick={() => setMenuOuvert(true)}>
-        ⋯ Renommer · changer de type · archiver · supprimer
+        <MoreHorizontal size={16} strokeWidth={1.75} />
+        Renommer · changer de type · archiver · supprimer
       </button>
 
       {menuOuvert && (

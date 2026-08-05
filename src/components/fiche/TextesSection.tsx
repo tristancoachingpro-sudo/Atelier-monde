@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import { Plus, BookOpen } from "lucide-react";
 import { db } from "@/db/db";
 import { creerTexte } from "@/lib/textes";
 import { motsDuTexte } from "@/types/textes";
@@ -32,7 +33,8 @@ export default function TextesSection({ entite }: { entite: Entite }) {
           Contenu écrit
         </div>
         <button className="bouton" onClick={ecrireDedans}>
-          + Écrire dedans
+          <Plus size={14} strokeWidth={1.75} />
+          Écrire dedans
         </button>
       </div>
 
@@ -50,8 +52,9 @@ export default function TextesSection({ entite }: { entite: Entite }) {
               style={{ cursor: "pointer", justifyContent: "space-between" }}
               onClick={() => navigate(`/texte/${t.id}`)}
             >
-              <span>
-                📖 {t.titre} · {t.categorie}
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <BookOpen size={13} strokeWidth={1.75} />
+                {t.titre} · {t.categorie}
               </span>
               <span className="texte-att">{motsDuTexte(t)} mots</span>
             </div>

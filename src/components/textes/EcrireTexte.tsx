@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import { ArrowLeft, Paperclip, List, Plus, MapPin, Square } from "lucide-react";
 import { db } from "@/db/db";
 import { creerTexte, sauvegarderTexte, nouveauChapitre, archiverTexte } from "@/lib/textes";
 import { CATEGORIES_SUGGEREES, motsDuTexte, type Texte } from "@/types/textes";
@@ -89,7 +90,8 @@ export default function EcrireTexte() {
     <div className="ecran conteneur">
       <div className="ligne-entre" style={{ marginBottom: 8 }}>
         <button className="bouton" onClick={() => navigate("/bibliotheque")}>
-          ← Bibliothèque
+          <ArrowLeft size={15} strokeWidth={1.75} />
+          Bibliothèque
         </button>
         <span className="texte-att">{motsDuTexte(texte)} mots</span>
       </div>
@@ -133,13 +135,14 @@ export default function EcrireTexte() {
 
       {entiteLiee && (
         <div className="pastille" style={{ marginBottom: 12, cursor: "pointer" }} onClick={() => navigate(`/fiche/${entiteLiee.id}`)}>
-          📎 Contenu de « {entiteLiee.nom} » · {labelDe(entiteLiee.type)}
+          <Paperclip size={12} strokeWidth={1.75} /> Contenu de « {entiteLiee.nom} » · {labelDe(entiteLiee.type)}
         </div>
       )}
 
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
         <button className="bouton" onClick={() => setSommaireOuvert((o) => !o)} style={{ flex: 1 }}>
-          ☰ Chapitre {chapitreCourant + 1} / {chapitres.length}
+          <List size={15} strokeWidth={1.75} />
+          Chapitre {chapitreCourant + 1} / {chapitres.length}
         </button>
         <button
           className="bouton"
@@ -148,10 +151,12 @@ export default function EcrireTexte() {
             setChapitreCourant(chapitres.length);
           }}
         >
-          + Chapitre
+          <Plus size={15} strokeWidth={1.75} />
+          Chapitre
         </button>
         <button className="bouton" onClick={() => setInsertionScene(true)}>
-          ⌖ Insérer une scène
+          <MapPin size={15} strokeWidth={1.75} />
+          Insérer une scène
         </button>
       </div>
 
@@ -168,7 +173,7 @@ export default function EcrireTexte() {
                   setSommaireOuvert(false);
                 }}
               >
-                {c.sceneId ? "⌖" : "▪"} {i + 1}. {c.titre || "Sans titre"}
+                {c.sceneId ? <MapPin size={12} strokeWidth={1.75} style={{ display: "inline", verticalAlign: "-1px" }} /> : <Square size={9} fill="currentColor" style={{ display: "inline", verticalAlign: "1px" }} />} {i + 1}. {c.titre || "Sans titre"}
               </div>
             ))}
           </div>

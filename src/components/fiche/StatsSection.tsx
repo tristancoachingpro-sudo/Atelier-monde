@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { db } from "@/db/db";
 import type { Entite } from "@/types/entites";
 import StatLigne from "./StatLigne";
@@ -54,7 +55,7 @@ export default function StatsSection({ entite }: { entite: Entite }) {
             onClick={() => setReplies((o) => ({ ...o, [cat]: !o[cat] }))}
           >
             <strong>{cat}</strong>
-            <span>{replies[cat] ? "▸" : "▾"}</span>
+            {replies[cat] ? <ChevronRight size={16} strokeWidth={1.75} /> : <ChevronDown size={16} strokeWidth={1.75} />}
           </div>
           {!replies[cat] && (
             <div style={{ paddingLeft: 4 }}>

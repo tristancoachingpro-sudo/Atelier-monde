@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import { ArrowRight, X } from "lucide-react";
 import { db } from "@/db/db";
 import type { Presence } from "@/types/scenes";
 import type { DateJeu } from "@/types/temps";
@@ -76,11 +77,11 @@ export default function ZoneConsequences({ sceneId, segmentOrdre, lieuId, date, 
           const cible = ciblesPossibles.find((c) => c.id === a.cibleId);
           return (
             <div key={a.id} className="pastille" style={{ justifyContent: "space-between" }}>
-              <span>
-                {def?.symbole} {def?.nom} → {cible?.nom ?? "?"}
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                {def?.symbole} {def?.nom} <ArrowRight size={12} strokeWidth={1.75} /> {cible?.nom ?? "?"}
               </span>
-              <button className="bouton-icone" style={{ width: 24, height: 24 }} onClick={() => supprimer(a.id)}>
-                ×
+              <button className="bouton-icone" style={{ width: 24, height: 24 }} onClick={() => supprimer(a.id)} aria-label="Supprimer">
+                <X size={13} strokeWidth={1.75} />
               </button>
             </div>
           );

@@ -1,18 +1,28 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import { Star } from "lucide-react";
 import { db } from "@/db/db";
 import type { TypeEntite } from "@/types/entites";
 import EntiteCliquable from "@/components/entite/EntiteCliquable";
 import { useTypesEntite } from "@/hooks/useTypesEntite";
 
-
 export default function Codex() {
-  const { labelDe, ids: TYPES } = useTypesEntite();
+  const { labelDe, symboleDe, ids: TYPES } = useTypesEntite();
   const navigate = useNavigate();
-  const [filtre, setFiltre] = useState<TypeEntite | "">("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filtre = (searchParams.get("type") as TypeEntite | null) ?? "";
+  const niveau = searchParams.get("niveau");
+
   const entites = useLiveQuery(() => db.entites.filter((e) => !e.archive).toArray(), []) ?? [];
-  const filtrees = filtre ? entites.filter((e) => e.type === filtre) : entites;
+  const epingles = entites.filter((e) => e.epingle).sort((a, b) => a.nom.localeCompare(b.nom));
+
+  let filtrees = filtre ? entites.filter((e) => e.type === filtre) : entites;
+  if (niveau) filtrees = filtrees.filter((e) => e.niveau === niveau);
+
+  function choisirFiltre(t: TypeEntite | "") {
+    if (!t) setSearchParams({});
+    else setSearchParams({ type: t });
+  }
 
   return (
     <div className="ecran conteneur">
@@ -21,13 +31,24 @@ export default function Codex() {
         L'univers tel qu'il est, maintenant. Lecture seule.
       </p>
 
+      {epingles.length > 0 && (
+        <div className="codex-epingles">
+          {epingles.map((e) => (
+            <EntiteCliquable key={e.id} entite={e} className="codex-epingle-item" onClic={() => navigate(`/codex/${e.id}`)}>
+              <span className="symbole">{symboleDe(e.type) || "•"}</span>
+              <span>{e.nom}</span>
+            </EntiteCliquable>
+          ))}
+        </div>
+      )}
+
       <div className="grille-2" style={{ marginBottom: 16 }}>
-        <button className="bouton" style={!filtre ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined} onClick={() => setFiltre("")}>
+        <button className="bouton" style={!filtre ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined} onClick={() => choisirFiltre("")}>
           Tout
         </button>
         {TYPES.map((t) => (
-          <button key={t} className="bouton" style={filtre === t ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined} onClick={() => setFiltre(t)}>
-            {labelDe(t)}
+          <button key={t} className="bouton" style={filtre === t && !niveau ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined} onClick={() => choisirFiltre(t)}>
+            {symboleDe(t)} {labelDe(t)}
           </button>
         ))}
       </div>
@@ -43,8 +64,13 @@ export default function Codex() {
               style={{ cursor: "pointer" }}
               onClic={() => navigate(`/codex/${e.id}`)}
             >
-              <span>{e.nom}</span>
-              <span className="texte-att">{labelDe(e.type)}</span>
+              <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                {e.epingle && <Star size={13} fill="var(--accent)" color="var(--accent)" />}
+                {e.nom}
+              </span>
+              <span className="texte-att">
+                {symboleDe(e.type)} {labelDe(e.type)}
+              </span>
             </EntiteCliquable>
           ))}
         {filtrees.length === 0 && <div className="texte-att">Rien pour l'instant.</div>}

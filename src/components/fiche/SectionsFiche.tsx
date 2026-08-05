@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import { X } from "lucide-react";
 import { db } from "@/db/db";
 import { genId, maintenant } from "@/lib/id";
 import type { Entite } from "@/types/entites";
@@ -79,7 +80,7 @@ export default function SectionsFiche({ entite, dateAffichage }: { entite: Entit
               onClick={() => supprimerSectionPerso(s.cle)}
               aria-label={`Retirer la section ${s.nom}`}
             >
-              ×
+              <X size={14} strokeWidth={1.75} />
             </button>
           )}
         </div>
@@ -100,8 +101,8 @@ export default function SectionsFiche({ entite, dateAffichage }: { entite: Entit
               <button className="bouton bouton-accent" onClick={ajouterSectionPerso} disabled={!nomNouvelle.trim()}>
                 OK
               </button>
-              <button className="bouton" onClick={() => setAjout(false)}>
-                ✕
+              <button className="bouton" onClick={() => setAjout(false)} aria-label="Annuler">
+                <X size={15} strokeWidth={1.75} />
               </button>
             </div>
           ) : (
