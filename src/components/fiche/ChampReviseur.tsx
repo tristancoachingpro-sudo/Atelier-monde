@@ -25,8 +25,9 @@ interface Props {
 }
 
 /** Éditeur adapté au typeChamp de la section : le mécanisme de révision, l'affichage à une date
- * passée et l'historique restent identiques pour tous les types — seule cette partie change. */
-function EditeurValeur({
+ * passée et l'historique restent identiques pour tous les types — seule cette partie change.
+ * Exporté : les champs typés d'un type de relation (§8) réutilisent le même éditeur. */
+export function EditeurValeur({
   type,
   options,
   choixMultiple,

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate, Link } from "react-router-dom";
+import { ArrowRight, ArrowLeft, ArrowLeftRight } from "lucide-react";
 import { db } from "@/db/db";
 import type { Entite, NiveauLieu } from "@/types/entites";
 import { NIVEAUX_LIEU } from "@/types/entites";
@@ -10,6 +11,7 @@ import { genId, maintenant } from "@/lib/id";
 import { calendrierParDefaut } from "@/types/calendrier";
 import { ID_MONDE } from "@/lib/monde";
 import SelecteurEntite from "@/components/entite/SelecteurEntite";
+import { formaterPourAffichage } from "@/lib/valeursChamp";
 
 export default function SectionLieu({ entite }: { entite: Entite }) {
   const navigate = useNavigate();
@@ -22,6 +24,20 @@ export default function SectionLieu({ entite }: { entite: Entite }) {
     () => (entite.parentId ? db.entites.get(entite.parentId) : undefined),
     [entite.parentId],
   );
+  const relations = useLiveQuery(
+    () => db.relations.filter((r) => r.sourceId === entite.id || r.cibleId === entite.id).toArray(),
+    [entite.id],
+  ) ?? [];
+  const typesRelation = useLiveQuery(() => db.typeRelationDefinitions.filter((d) => !d.archive).toArray(), []) ?? [];
+  const autresIdsRelations = relations.map((r) => (r.sourceId === entite.id ? r.cibleId : r.sourceId));
+  const autresEntitesRelations = useLiveQuery(() => db.entites.bulkGet(autresIdsRelations), [autresIdsRelations.join(",")]);
+  const liensLieux = relations
+    .map((r) => {
+      const autreId = r.sourceId === entite.id ? r.cibleId : r.sourceId;
+      const autre = autresEntitesRelations?.find((a) => a?.id === autreId);
+      return autre && autre.type === "lieu" ? { relation: r, autre } : null;
+    })
+    .filter((v): v is { relation: (typeof relations)[number]; autre: Entite } => !!v);
 
   useEffect(() => {
     enfantsDirects(entite.id).then(setEnfants);
@@ -157,6 +173,37 @@ export default function SectionLieu({ entite }: { entite: Entite }) {
           ))}
         </div>
       </div>
+
+      {liensLieux.length > 0 && (
+        <div className="carte-ui" style={{ marginBottom: 16 }}>
+          <div className="titre-h2">Liens avec d'autres lieux</div>
+          <div className="liste-simple">
+            {liensLieux.map(({ relation: r, autre }) => {
+              const typeDef = typesRelation.find((d) => d.id === r.typeDefId);
+              const IconeFleche = r.orientation === "uni" ? (r.sourceId === entite.id ? ArrowRight : ArrowLeft) : ArrowLeftRight;
+              const details = typeDef
+                ? typeDef.champs
+                    .map((c) => {
+                      const brut = r.champs?.[c.id];
+                      if (!brut) return null;
+                      const affiche = formaterPourAffichage(c, brut);
+                      return affiche ? `${c.nom} : ${affiche}` : null;
+                    })
+                    .filter(Boolean)
+                    .join(" · ")
+                : null;
+              return (
+                <div key={r.id} className="pastille" style={{ cursor: "pointer", flexDirection: "column", alignItems: "flex-start" }} onClick={() => navigate(`/fiche/${autre.id}`)}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                    {r.type} <IconeFleche size={12} strokeWidth={1.75} /> {autre.nom}
+                  </span>
+                  {details && <span className="texte-att">{details}</span>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { Routes, Route, Link } from "react-router-dom";
 import TypesParam from "./TypesParam";
 import SectionsParam from "./SectionsParam";
+import TypesRelationParam from "./TypesRelationParam";
 import StatsParam from "./StatsParam";
 import EtatsParam from "./EtatsParam";
 import CalendriersParam from "./CalendriersParam";
@@ -12,6 +13,7 @@ function Menu() {
   const items = [
     { to: "types", label: "Types d'entités", desc: "Personnage, Lieu, Religion, Créature… les tiens" },
     { to: "sections", label: "Sections de fiche", desc: "Ce qu'affiche une fiche, par type d'entité" },
+    { to: "types-relation", label: "Types de relation", desc: "Champs typés sur une relation (route commerciale…)" },
     { to: "stats", label: "Stats", desc: "Force, Vitesse, Intelligence… et leurs paliers" },
     { to: "etats", label: "États" },
     { to: "calendriers", label: "Calendriers" },
@@ -43,6 +45,7 @@ export default function Parametres() {
       <Route index element={<Menu />} />
       <Route path="types" element={<TypesParam />} />
       <Route path="sections" element={<SectionsParam />} />
+      <Route path="types-relation" element={<TypesRelationParam />} />
       <Route path="stats" element={<StatsParam />} />
       <Route path="etats" element={<EtatsParam />} />
       <Route path="calendriers" element={<CalendriersParam />} />
