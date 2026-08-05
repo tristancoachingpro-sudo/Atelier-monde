@@ -1,11 +1,23 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ChevronUp, ChevronDown } from "lucide-react";
+import { ChevronUp, ChevronDown, X } from "lucide-react";
 import { db } from "@/db/db";
 import { genId, maintenant } from "@/lib/id";
 import type { TypeEntite } from "@/types/entites";
-import type { SectionDefinition } from "@/types/sections";
+import type { SectionDefinition, TypeChamp } from "@/types/sections";
+import { texteAuDate } from "@/types/champs";
 import { useTypesEntite } from "@/hooks/useTypesEntite";
+
+const LABELS_TYPE_CHAMP: Record<TypeChamp, string> = {
+  texte: "Texte",
+  date: "Date",
+  nombre: "Nombre",
+  choix: "Choix",
+  booleen: "Booléen",
+  couleur: "Couleur",
+  liste: "Liste",
+};
+const TYPES_CHAMP: TypeChamp[] = ["texte", "date", "nombre", "choix", "booleen", "couleur", "liste"];
 
 
 export default function SectionsParam() {
@@ -135,22 +147,52 @@ function EditeurSection({
     existante?.sAppliqueA ?? (typeParDefaut ? [typeParDefaut] : []),
   );
   const [repliable, setRepliable] = useState(existante?.repliable ?? false);
+  const [typeChamp, setTypeChamp] = useState<TypeChamp>(existante?.typeChamp ?? "texte");
+  const [options, setOptions] = useState<string[]>(existante?.options ?? []);
+  const [nouvelleOption, setNouvelleOption] = useState("");
+  const [choixMultiple, setChoixMultiple] = useState(existante?.choixMultiple ?? false);
+  const [unite, setUnite] = useState(existante?.unite ?? "");
+  const [aide, setAide] = useState(existante?.aide ?? "");
+  const [nbRemplis, setNbRemplis] = useState(0);
+
+  useEffect(() => {
+    if (!existante) return;
+    db.entites
+      .filter((e) => existante.sAppliqueA.includes(e.type) && !!texteAuDate(e.champs[existante.id]))
+      .count()
+      .then(setNbRemplis);
+  }, [existante]);
 
   function toggleType(t: TypeEntite) {
     setSAppliqueA((prev) => (prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]));
   }
 
+  function ajouterOption() {
+    const propre = nouvelleOption.trim();
+    if (!propre || options.includes(propre)) return;
+    setOptions([...options, propre]);
+    setNouvelleOption("");
+  }
+
   async function sauvegarder() {
     const now = maintenant();
+    const patch = {
+      nom,
+      sAppliqueA,
+      repliable,
+      typeChamp,
+      options: typeChamp === "choix" ? options : undefined,
+      choixMultiple: typeChamp === "choix" ? choixMultiple : undefined,
+      unite: typeChamp === "nombre" ? unite.trim() || undefined : undefined,
+      aide: aide.trim() || undefined,
+    };
     if (existante) {
-      await db.sectionDefinitions.update(existante.id, { nom, sAppliqueA, repliable, modifieLe: now });
+      await db.sectionDefinitions.update(existante.id, { ...patch, modifieLe: now });
     } else {
       await db.sectionDefinitions.add({
         id: genId(),
-        nom,
-        sAppliqueA,
+        ...patch,
         ordre: ordreSuivant ?? 0,
-        repliable,
         archive: false,
         creeLe: now,
         modifieLe: now,
@@ -192,6 +234,77 @@ function EditeurSection({
           </button>
         ))}
       </div>
+
+      <div className="texte-att" style={{ marginBottom: 4 }}>
+        Type de champ
+      </div>
+      <div className="grille-2" style={{ marginBottom: 10 }}>
+        {TYPES_CHAMP.map((t) => (
+          <button
+            key={t}
+            className="bouton"
+            style={typeChamp === t ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined}
+            onClick={() => setTypeChamp(t)}
+          >
+            {LABELS_TYPE_CHAMP[t]}
+          </button>
+        ))}
+      </div>
+
+      {existante && existante.typeChamp !== typeChamp && nbRemplis > 0 && (
+        <div className="texte-att" style={{ marginBottom: 10 }}>
+          {nbRemplis} fiche{nbRemplis > 1 ? "s ont" : " a"} déjà une valeur dans ce champ : rien ne sera
+          effacé, mais le nouvel affichage peut la rendre moins lisible telle quelle.
+        </div>
+      )}
+
+      {typeChamp === "nombre" && (
+        <input
+          className="champ"
+          placeholder="Unité (optionnelle, ex : habitants, po…)"
+          value={unite}
+          onChange={(e) => setUnite(e.target.value)}
+          style={{ marginBottom: 10 }}
+        />
+      )}
+
+      {typeChamp === "choix" && (
+        <div style={{ marginBottom: 10 }}>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
+            {options.map((o) => (
+              <span key={o} className="pastille">
+                {o}
+                <X size={12} strokeWidth={1.75} style={{ cursor: "pointer" }} onClick={() => setOptions(options.filter((x) => x !== o))} />
+              </span>
+            ))}
+          </div>
+          <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
+            <input
+              className="champ"
+              placeholder="Ajouter une option…"
+              value={nouvelleOption}
+              onChange={(e) => setNouvelleOption(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && ajouterOption()}
+              style={{ flex: 1 }}
+            />
+            <button className="bouton" onClick={ajouterOption}>
+              Ajouter
+            </button>
+          </div>
+          <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <input type="checkbox" checked={choixMultiple} onChange={(e) => setChoixMultiple(e.target.checked)} />
+            Choix multiple
+          </label>
+        </div>
+      )}
+
+      <input
+        className="champ"
+        placeholder="Aide (optionnelle) — pour se souvenir de ce qu'on voulait y mettre"
+        value={aide}
+        onChange={(e) => setAide(e.target.value)}
+        style={{ marginBottom: 10 }}
+      />
 
       <label style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12 }}>
         <input type="checkbox" checked={repliable} onChange={(e) => setRepliable(e.target.checked)} />

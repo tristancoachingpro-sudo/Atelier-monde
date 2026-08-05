@@ -1,5 +1,14 @@
 import type { TypeEntite } from "./entites";
 
+export type TypeChamp =
+  | "texte" // comportement actuel, valeur par défaut
+  | "date" // DateJeu, dans le calendrier du lieu concerné
+  | "nombre" // avec unité optionnelle
+  | "choix" // liste de valeurs prédéfinies
+  | "booleen"
+  | "couleur"
+  | "liste"; // liste de lignes libres (titres portés, marchandises…)
+
 /**
  * Une section de fiche, définie par l'utilisateur.
  * Remplace les templates codés en dur : chaque type d'entité a ses propres sections,
@@ -13,6 +22,15 @@ export interface SectionDefinition {
   ordre: number;
   /** repliée par défaut sur la fiche (ex : "but réel") */
   repliable: boolean;
+  /** absent = "texte", pour ne rien casser sur l'existant */
+  typeChamp?: TypeChamp;
+  /** valeurs prédéfinies, pour "choix" */
+  options?: string[];
+  choixMultiple?: boolean;
+  /** pour "nombre" */
+  unite?: string;
+  /** texte d'aide affiché en gris sous le libellé */
+  aide?: string;
   archive: boolean;
   creeLe: string;
   modifieLe: string;
