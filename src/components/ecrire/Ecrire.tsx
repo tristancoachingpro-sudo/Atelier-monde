@@ -3,7 +3,16 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/db";
 import { genId, maintenant } from "@/lib/id";
-import { creerScene, sauvegarderScene, nouveauSegment, definirPresence, retirerPresence, archiverScene } from "@/lib/scenes";
+import {
+  creerScene,
+  sauvegarderScene,
+  nouveauSegment,
+  definirPresence,
+  retirerPresence,
+  archiverScene,
+  estSceneVierge,
+  supprimerSceneDefinitivement,
+} from "@/lib/scenes";
 import { creerEntiteEnLigne, trouverEntiteParNom } from "@/lib/liens";
 import { controlerSegment } from "@/lib/controles";
 import type { Scene, Segment, RolePresence } from "@/types/scenes";
@@ -19,6 +28,7 @@ import ZoneConsequences from "./ZoneConsequences";
 import AvertissementsSegment from "./AvertissementsSegment";
 import EcranRefus from "@/components/refus/EcranRefus";
 import { useRoue } from "@/state/RoueContext";
+import type { CibleLien } from "@/editor/liensExtension";
 
 export default function Ecrire() {
   const { sceneId } = useParams<{ sceneId: string }>();
@@ -66,6 +76,22 @@ export default function Ecrire() {
     return () => clearTimeout(t);
   }, [scene]);
 
+  // Nettoyage à l'abandon : au changement de scène ou à la sortie de l'écran, une scène jamais
+  // touchée (ouverte par l'onglet Écrire puis quittée sans rien écrire) disparaît plutôt que de
+  // s'accumuler en brouillon fantôme. Si l'utilisateur a écrit quelque chose, on force la
+  // sauvegarde immédiate au lieu d'attendre le minuteur de 400 ms, qu'un démontage annule.
+  useEffect(() => {
+    return () => {
+      const s = sceneRef.current;
+      if (!s) return;
+      if (estSceneVierge(s)) {
+        supprimerSceneDefinitivement(s.id).catch(() => {});
+      } else {
+        sauvegarderScene(s).catch(() => {});
+      }
+    };
+  }, [sceneId]);
+
   const updateScene = useCallback((updater: (prev: Scene) => Scene) => {
     setScene((prev) => {
       if (!prev) return prev;
@@ -98,9 +124,13 @@ export default function Ecrire() {
     return sceneRef.current?.segments.find((s) => s.ordre === ordre);
   }
 
-  async function handleLienChoisi(ordre: number, nom: string, entiteId: string | null) {
-    if (entiteId) {
-      await ajouterPresence(ordre, entiteId, "present");
+  async function handleLienChoisi(ordre: number, nom: string, id: string | null, cible: CibleLien) {
+    // renvoyer à une scène ou à un texte depuis une scène est permis, mais cela ne crée
+    // aucune présence : seules les entités peuplent un segment.
+    if (cible === "scene" || cible === "texte") return;
+
+    if (id) {
+      await ajouterPresence(ordre, id, "present");
       return;
     }
     const existante = await trouverEntiteParNom(nom);
@@ -253,7 +283,8 @@ export default function Ecrire() {
             valeur={seg.texte}
             placeholder={seg.ordre === 0 ? "Il était une fois…" : "…"}
             onChange={(texte) => remplacerSegment(seg.ordre, { ...seg, texte })}
-            onLienChoisi={(nom, id) => handleLienChoisi(seg.ordre, nom, id)}
+            onLienChoisi={(nom, id, cible) => handleLienChoisi(seg.ordre, nom, id, cible)}
+            sceneCouranteId={scene.id}
           />
           <div className="ligne-entre" style={{ marginTop: 8 }}>
             <button className="bouton" onClick={() => setPanneauOuvertPour(seg.ordre)}>

@@ -2,7 +2,8 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
 import { db } from "@/db/db";
 import type { Presence, RolePresence } from "@/types/scenes";
-import { LABEL_TYPE, type TypeEntite } from "@/types/entites";
+import type { TypeEntite } from "@/types/entites";
+import { useTypesEntite } from "@/hooks/useTypesEntite";
 
 interface EnAttente {
   nom: string;
@@ -17,7 +18,6 @@ interface Props {
   onFermer: () => void;
 }
 
-const TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "pouvoir", "objet", "espece", "axiome"];
 
 export default function PanneauEntitesSegment({
   presences,
@@ -27,6 +27,7 @@ export default function PanneauEntitesSegment({
   onResoudreCreation,
   onFermer,
 }: Props) {
+  const { labelDe, ids: TYPES } = useTypesEntite();
   const navigate = useNavigate();
   const entites = useLiveQuery(
     () => db.entites.bulkGet(presences.map((p) => p.entiteId)),
@@ -49,7 +50,7 @@ export default function PanneauEntitesSegment({
                 <div className="grille-2">
                   {TYPES.map((t) => (
                     <button key={t} className="bouton" onClick={() => onResoudreCreation(e.nom, t)}>
-                      {LABEL_TYPE[t]}
+                      {labelDe(t)}
                     </button>
                   ))}
                 </div>

@@ -1,15 +1,11 @@
 import type { ChampRevise } from "./champs";
 import type { DateJeu } from "./temps";
 import type { StatValeur } from "./stats";
+import type { SectionPerso } from "./sections";
 
-export type TypeEntite =
-  | "lieu"
-  | "personnage"
-  | "faction"
-  | "pouvoir"
-  | "objet"
-  | "espece"
-  | "axiome";
+/** Identifiant d'un TypeDefinition. Les types sont des données, plus une liste figée :
+ * l'utilisateur peut créer les siens (Religion, Créature…). */
+export type TypeEntite = string;
 
 export type NiveauLieu = "galaxie" | "systeme" | "planete" | "region" | "ville" | "lieu";
 
@@ -40,6 +36,8 @@ export interface Entite {
   champs: Record<string, ChampRevise>;
   stats: Record<string, StatValeur>;
   modificateurs?: ModificateurStat[]; // objets uniquement (§5.7)
+  /** sections ajoutées à cette seule entité, en plus de celles de son type */
+  sectionsPerso?: SectionPerso[];
 
   notesEnVrac: string;
   archive: boolean;
@@ -47,64 +45,9 @@ export interface Entite {
   modifieLe: string;
 }
 
-export interface TemplateChamp {
-  cle: string;
-  label: string;
-  repliable?: boolean;
-  auto?: boolean; // calculé, non éditable (ex: habitants, utilisateurs)
+/** Repli d'affichage si un type n'est pas encore chargé : on montre l'identifiant capitalisé
+ * plutôt que rien. Le vrai libellé vient de la table des types (useTypesEntite). */
+export function labelTypeParDefaut(id: TypeEntite): string {
+  if (!id) return "";
+  return id.charAt(0).toUpperCase() + id.slice(1).replace(/_/g, " ");
 }
-
-export const TEMPLATES: Record<TypeEntite, TemplateChamp[]> = {
-  lieu: [
-    { cle: "description", label: "Description" },
-    { cle: "conditions", label: "Conditions physiques" },
-    { cle: "notes", label: "Notes" },
-  ],
-  personnage: [
-    { cle: "origine", label: "Origine" },
-    { cle: "espece", label: "Espèce" },
-    { cle: "apparence", label: "Apparence" },
-    { cle: "specialites", label: "Spécialités" },
-    { cle: "affiliations", label: "Affiliations" },
-    { cle: "relations_notes", label: "Relations (notes)" },
-    { cle: "notes", label: "Notes" },
-  ],
-  faction: [
-    { cle: "siege", label: "Siège" },
-    { cle: "but_affiche", label: "But affiché" },
-    { cle: "but_reel", label: "But réel", repliable: true },
-    { cle: "membres_notables", label: "Membres notables" },
-    { cle: "notes", label: "Notes" },
-  ],
-  pouvoir: [
-    { cle: "description", label: "Description" },
-    { cle: "axiome", label: "Axiome dont il découle" },
-    { cle: "limites", label: "Limites" },
-    { cle: "notes", label: "Notes" },
-  ],
-  objet: [
-    { cle: "proprietes", label: "Propriétés" },
-    { cle: "notes", label: "Notes" },
-  ],
-  espece: [
-    { cle: "monde_origine", label: "Monde d'origine" },
-    { cle: "physiologie", label: "Physiologie" },
-    { cle: "duree_vie", label: "Durée de vie" },
-    { cle: "notes", label: "Notes" },
-  ],
-  axiome: [
-    { cle: "enonce", label: "Énoncé de la loi" },
-    { cle: "consequences", label: "Conséquences" },
-    { cle: "notes", label: "Notes" },
-  ],
-};
-
-export const LABEL_TYPE: Record<TypeEntite, string> = {
-  lieu: "Lieu",
-  personnage: "Personnage",
-  faction: "Faction",
-  pouvoir: "Pouvoir",
-  objet: "Objet",
-  espece: "Espèce",
-  axiome: "Axiome",
-};

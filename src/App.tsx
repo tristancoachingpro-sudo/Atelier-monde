@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Routes, Route } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { db, assurerUnivers } from "@/db/db";
+import { db, assurerUnivers, assurerSectionsInitiales, assurerTypesInitiaux } from "@/db/db";
 import { snapshotQuotidienSiNecessaire } from "@/db/backups";
 import { RoueProvider, useRoue } from "@/state/RoueContext";
 import { CreationRapideProvider } from "@/state/CreationRapideContext";
@@ -19,6 +19,8 @@ import Fiche from "@/components/fiche/Fiche";
 import Chronologie from "@/components/chronologie/Chronologie";
 import Carte from "@/components/carte/Carte";
 import Codex from "@/components/codex/Codex";
+import Bibliotheque from "@/components/textes/Bibliotheque";
+import EcrireTexte from "@/components/textes/EcrireTexte";
 import CodexFiche from "@/components/codex/CodexFiche";
 import Parametres from "@/components/parametres/Parametres";
 import Archives from "@/components/archives/Archives";
@@ -39,6 +41,8 @@ function Layout() {
         <Route path="/fiche/:id" element={<Fiche />} />
         <Route path="/chronologie" element={<Chronologie />} />
         <Route path="/carte" element={<Carte />} />
+        <Route path="/bibliotheque" element={<Bibliotheque />} />
+        <Route path="/texte/:texteId" element={<EcrireTexte />} />
         <Route path="/codex" element={<Codex />} />
         <Route path="/codex/:id" element={<CodexFiche />} />
         <Route path="/parametres/*" element={<Parametres />} />
@@ -60,6 +64,8 @@ export default function App() {
   useEffect(() => {
     (async () => {
       await assurerUnivers();
+      await assurerTypesInitiaux();
+      await assurerSectionsInitiales();
       await snapshotQuotidienSiNecessaire();
       setPret(true);
     })();

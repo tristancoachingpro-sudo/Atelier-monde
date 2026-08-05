@@ -2,17 +2,20 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/db";
-import { LABEL_TYPE, type TypeEntite } from "@/types/entites";
+import type { TypeEntite } from "@/types/entites";
+import EntiteCliquable from "@/components/entite/EntiteCliquable";
+import { useTypesEntite } from "@/hooks/useTypesEntite";
 
-const TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "pouvoir", "objet", "espece", "axiome"];
 
 export default function Recherche() {
+  const { labelDe, ids: TYPES } = useTypesEntite();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [filtre, setFiltre] = useState<TypeEntite | "">("");
 
   const entites = useLiveQuery(() => db.entites.filter((e) => !e.archive).toArray(), []) ?? [];
   const scenes = useLiveQuery(() => db.scenes.filter((s) => !s.archive).toArray(), []) ?? [];
+  const textes = useLiveQuery(() => db.textes.filter((t) => !t.archive).toArray(), []) ?? [];
 
   const ql = q.trim().toLowerCase();
   const entitesTrouvees = ql
@@ -28,6 +31,13 @@ export default function Recherche() {
           s.titre.toLowerCase().includes(ql) || s.segments.some((seg) => seg.texte.toLowerCase().includes(ql)),
       )
     : [];
+  const textesTrouves = ql
+    ? textes.filter(
+        (t) =>
+          t.titre.toLowerCase().includes(ql) ||
+          t.chapitres.some((c) => c.texte.toLowerCase().includes(ql) || c.titre.toLowerCase().includes(ql)),
+      )
+    : [];
 
   return (
     <div className="ecran conteneur">
@@ -40,7 +50,7 @@ export default function Recherche() {
         </button>
         {TYPES.map((t) => (
           <button key={t} className="bouton" style={filtre === t ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined} onClick={() => setFiltre(t)}>
-            {LABEL_TYPE[t]}
+            {labelDe(t)}
           </button>
         ))}
       </div>
@@ -50,9 +60,15 @@ export default function Recherche() {
           <div className="titre-h2">Entités</div>
           <div className="liste-simple" style={{ marginBottom: 16 }}>
             {entitesTrouvees.map((e) => (
-              <div key={e.id} className="carte-ui" style={{ cursor: "pointer" }} onClick={() => navigate(`/fiche/${e.id}`)}>
-                {e.nom} <span className="texte-att">— {LABEL_TYPE[e.type]}</span>
-              </div>
+              <EntiteCliquable
+                key={e.id}
+                entite={e}
+                className="carte-ui"
+                style={{ cursor: "pointer" }}
+                onClic={() => navigate(`/fiche/${e.id}`)}
+              >
+                {e.nom} <span className="texte-att">— {labelDe(e.type)}</span>
+              </EntiteCliquable>
             ))}
             {entitesTrouvees.length === 0 && <div className="texte-att">Aucune entité.</div>}
           </div>
@@ -65,6 +81,16 @@ export default function Recherche() {
               </div>
             ))}
             {scenesTrouvees.length === 0 && <div className="texte-att">Aucune scène.</div>}
+          </div>
+
+          <div className="titre-h2" style={{ marginTop: 16 }}>Textes</div>
+          <div className="liste-simple">
+            {textesTrouves.map((t) => (
+              <div key={t.id} className="carte-ui" style={{ cursor: "pointer" }} onClick={() => navigate(`/texte/${t.id}`)}>
+                {t.titre} <span className="texte-att">— {t.categorie}</span>
+              </div>
+            ))}
+            {textesTrouves.length === 0 && <div className="texte-att">Aucun texte.</div>}
           </div>
         </>
       )}

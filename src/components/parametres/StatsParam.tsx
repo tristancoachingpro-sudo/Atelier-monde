@@ -3,20 +3,45 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/db";
 import { genId, maintenant } from "@/lib/id";
 import { validerPaliers, type Palier, type StatDefinition } from "@/types/stats";
-import { LABEL_TYPE, type TypeEntite } from "@/types/entites";
+import type { TypeEntite } from "@/types/entites";
+import { creerJeuDeStatsDepart } from "@/lib/statsDepart";
+import { useTypesEntite } from "@/hooks/useTypesEntite";
 
-const TOUS_TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "pouvoir", "objet", "espece", "axiome"];
 
 export default function StatsParam() {
   const defs = useLiveQuery(() => db.statDefinitions.filter((d) => !d.archive).toArray(), []) ?? [];
   const [creation, setCreation] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function jeuDeDepart() {
+    const n = await creerJeuDeStatsDepart();
+    setMessage(n > 0 ? `${n} stats créées. Renomme les paliers comme tu veux.` : "Ces stats existent déjà.");
+  }
 
   return (
     <div className="ecran conteneur">
       <h1 className="titre-h1">Stats</h1>
-      <button className="bouton bouton-accent" style={{ marginBottom: 16 }} onClick={() => setCreation(true)}>
-        + Nouvelle stat
-      </button>
+      <p className="texte-att" style={{ marginBottom: 16 }}>
+        Chaque stat porte sa propre échelle de paliers nommés. Tu choisis un palier, la valeur suit ;
+        tu tapes une valeur, le palier suit.
+      </p>
+
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
+        <button className="bouton bouton-accent" onClick={() => setCreation(true)}>
+          + Nouvelle stat
+        </button>
+        {defs.length === 0 && (
+          <button className="bouton" onClick={jeuDeDepart}>
+            Partir d'un jeu tout prêt
+          </button>
+        )}
+      </div>
+
+      {message && (
+        <div className="carte-ui" style={{ marginBottom: 16 }}>
+          {message}
+        </div>
+      )}
       {creation && <EditeurStat onFermer={() => setCreation(false)} />}
       <div className="liste-simple">
         {defs.map((d) => (
@@ -28,6 +53,7 @@ export default function StatsParam() {
 }
 
 function EditeurStat({ existante, onFermer }: { existante?: StatDefinition; onFermer?: () => void }) {
+  const { labelDe, ids: TOUS_TYPES } = useTypesEntite();
   const [nom, setNom] = useState(existante?.nom ?? "");
   const [categorie, setCategorie] = useState(existante?.categorie ?? "");
   const [quantifiee, setQuantifiee] = useState(existante?.quantifiee ?? true);
@@ -116,7 +142,7 @@ function EditeurStat({ existante, onFermer }: { existante?: StatDefinition; onFe
             style={sAppliqueA.includes(t) ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined}
             onClick={() => toggleType(t)}
           >
-            {LABEL_TYPE[t]}
+            {labelDe(t)}
           </button>
         ))}
       </div>

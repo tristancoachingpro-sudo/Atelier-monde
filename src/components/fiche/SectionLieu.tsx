@@ -13,15 +13,21 @@ export default function SectionLieu({ entite }: { entite: Entite }) {
   const navigate = useNavigate();
   const [enfants, setEnfants] = useState<Entite[]>([]);
   const [habitants, setHabitants] = useState<Entite[]>([]);
+  const [descendants, setDescendants] = useState<string[]>([]);
   const calendrier = useLiveQuery(() => db.calendriers.where("planeteId").equals(entite.id).first(), [entite.id]);
+  const tousLieux = useLiveQuery(
+    () => db.entites.filter((e) => e.type === "lieu" && !e.archive).toArray(),
+    [],
+  );
 
   useEffect(() => {
     enfantsDirects(entite.id).then(setEnfants);
+    sousArbre(entite.id).then((liste) => setDescendants(liste.map((l) => l.id)));
     habitantsActuels(entite.id).then(async (ids) => {
       const es = await db.entites.bulkGet(ids);
       setHabitants(es.filter((e): e is Entite => !!e));
     });
-  }, [entite.id]);
+  }, [entite.id, entite.parentId]);
 
   async function creerCalendrier() {
     await db.calendriers.add({ id: genId(), ...calendrierParDefaut(entite.id), creeLe: maintenant() });
@@ -31,17 +37,57 @@ export default function SectionLieu({ entite }: { entite: Entite }) {
     await db.entites.update(entite.id, { niveau, modifieLe: maintenant() });
   }
 
+  async function changerParent(parentId: string) {
+    await db.entites.update(entite.id, { parentId: parentId || undefined, modifieLe: maintenant() });
+  }
+
+  /** parents possibles : tout lieu sauf soi-même et sa propre descendance, sinon on crée un cycle */
+  const parentsPossibles = (tousLieux ?? []).filter(
+    (l) => l.id !== entite.id && !descendants.includes(l.id),
+  );
+
   return (
     <>
       <div className="carte-ui" style={{ marginBottom: 16 }}>
-        <div className="titre-h2">Niveau</div>
-        <select aria-label="Niveau" className="champ" value={entite.niveau ?? "lieu"} onChange={(e) => changerNiveau(e.target.value as NiveauLieu)}>
+        <div className="titre-h2">Place dans l'univers</div>
+
+        <div className="texte-att" style={{ marginBottom: 4 }}>
+          Niveau
+        </div>
+        <select
+          aria-label="Niveau"
+          className="champ"
+          value={entite.niveau ?? "lieu"}
+          onChange={(e) => changerNiveau(e.target.value as NiveauLieu)}
+          style={{ marginBottom: 10 }}
+        >
           {NIVEAUX_LIEU.map((n) => (
             <option key={n} value={n}>
               {n}
             </option>
           ))}
         </select>
+
+        <div className="texte-att" style={{ marginBottom: 4 }}>
+          Contenu dans
+        </div>
+        <select
+          aria-label="Parent"
+          className="champ"
+          value={entite.parentId ?? ""}
+          onChange={(e) => changerParent(e.target.value)}
+        >
+          <option value="">— Racine de l'univers —</option>
+          {parentsPossibles.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.nom} ({l.niveau ?? "lieu"})
+            </option>
+          ))}
+        </select>
+        <div className="texte-att" style={{ marginTop: 6, fontSize: "0.8rem" }}>
+          C'est ce qui construit l'arbre : une ville rattachée à une planète n'apparaît sur la carte
+          qu'une fois qu'on est entré dans cette planète.
+        </div>
       </div>
 
       {entite.niveau === "planete" && (

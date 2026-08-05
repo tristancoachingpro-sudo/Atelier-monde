@@ -2,10 +2,10 @@ import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/db";
 import { genId, maintenant } from "@/lib/id";
-import { LABEL_TYPE, type TypeEntite } from "@/types/entites";
+import type { TypeEntite } from "@/types/entites";
 import type { EtatDefinition, ModificateurEtat } from "@/types/etats";
+import { useTypesEntite } from "@/hooks/useTypesEntite";
 
-const TOUS_TYPES: TypeEntite[] = ["personnage", "lieu", "faction", "pouvoir", "objet", "espece", "axiome"];
 
 export default function EtatsParam() {
   const defs = useLiveQuery(() => db.etatDefinitions.filter((d) => !d.archive).toArray(), []) ?? [];
@@ -28,6 +28,7 @@ export default function EtatsParam() {
 }
 
 function EditeurEtat({ existant, onFermer }: { existant?: EtatDefinition; onFermer?: () => void }) {
+  const { labelDe, ids: TOUS_TYPES } = useTypesEntite();
   const [nom, setNom] = useState(existant?.nom ?? "");
   const [symbole, setSymbole] = useState(existant?.symbole ?? "");
   const [sAppliqueA, setSAppliqueA] = useState<TypeEntite[]>(existant?.sAppliqueA ?? []);
@@ -104,7 +105,7 @@ function EditeurEtat({ existant, onFermer }: { existant?: EtatDefinition; onFerm
       <div className="grille-2" style={{ marginBottom: 8 }}>
         {TOUS_TYPES.map((t) => (
           <button key={t} className="bouton" style={sAppliqueA.includes(t) ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined} onClick={() => toggleType(t)}>
-            {LABEL_TYPE[t]}
+            {labelDe(t)}
           </button>
         ))}
       </div>

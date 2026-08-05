@@ -2,21 +2,23 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
 import { db } from "@/db/db";
 import type { Entite } from "@/types/entites";
+import EntiteCliquable from "@/components/entite/EntiteCliquable";
 
 function NoeudArbre({ noeud, tousLieux, onFermer }: { noeud: Entite; tousLieux: Entite[]; onFermer: () => void }) {
   const navigate = useNavigate();
   const enfants = tousLieux.filter((e) => e.parentId === noeud.id);
   return (
     <div>
-      <div
+      <EntiteCliquable
+        entite={noeud}
         className="arbre-noeud"
-        onClick={() => {
+        onClic={() => {
           navigate(`/fiche/${noeud.id}`);
           onFermer();
         }}
       >
         <span>{noeud.nom}</span>
-      </div>
+      </EntiteCliquable>
       {enfants.length > 0 && (
         <div className="arbre-enfants">
           {enfants.map((e) => (
@@ -58,13 +60,34 @@ export default function TiroirGauche({ onFermer }: { onFermer: () => void }) {
         </div>
 
         <div className="titre-h2">Arcs en cours</div>
-        <div className="liste-simple">
+        <div className="liste-simple" style={{ marginBottom: 20 }}>
           {arcs.length === 0 && <div className="texte-att">Aucun arc en cours.</div>}
           {arcs.map((a) => (
             <div key={a.id} className="arbre-noeud">
               {a.titre}
             </div>
           ))}
+        </div>
+
+        <div style={{ borderTop: "1px solid var(--bordure)", paddingTop: 12 }}>
+          <div
+            className="arbre-noeud"
+            onClick={() => {
+              navigate("/parametres");
+              onFermer();
+            }}
+          >
+            ⚙ Paramètres
+          </div>
+          <div
+            className="arbre-noeud"
+            onClick={() => {
+              navigate("/archives");
+              onFermer();
+            }}
+          >
+            🗄 Archives
+          </div>
         </div>
       </div>
     </>
