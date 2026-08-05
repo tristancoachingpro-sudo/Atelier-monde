@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import { X, BookOpen, Pencil, Tag, Paperclip, RotateCcw, Archive, Trash2 } from "lucide-react";
 import { db } from "@/db/db";
 import { maintenant } from "@/lib/id";
 import { archiverTexte, restaurerTexte, supprimerTexteDefinitivement } from "@/lib/textes";
@@ -60,7 +61,7 @@ export default function MenuTexte({ texte, onFermer, onSupprime }: Props) {
             </div>
           </div>
           <button className="bouton-icone" onClick={onFermer} aria-label="Fermer">
-            ×
+            <X size={18} strokeWidth={1.75} />
           </button>
         </div>
 
@@ -73,17 +74,21 @@ export default function MenuTexte({ texte, onFermer, onSupprime }: Props) {
                 navigate(`/texte/${texte.id}`);
               }}
             >
-              📖 Ouvrir
+              <BookOpen size={15} strokeWidth={1.75} />
+              Ouvrir
             </button>
             <button className="bouton" onClick={() => setMode("renommer")}>
-              ✏️ Renommer
+              <Pencil size={15} strokeWidth={1.75} />
+              Renommer
             </button>
             <button className="bouton" onClick={() => setMode("categorie")}>
-              🏷 Changer de catégorie
+              <Tag size={15} strokeWidth={1.75} />
+              Changer de catégorie
             </button>
             {entite && (
               <button className="bouton" onClick={detacher}>
-                📎 Détacher de « {entite.nom} »
+                <Paperclip size={15} strokeWidth={1.75} />
+                Détacher de « {entite.nom} »
               </button>
             )}
             {texte.archive ? (
@@ -94,7 +99,8 @@ export default function MenuTexte({ texte, onFermer, onSupprime }: Props) {
                   onFermer();
                 }}
               >
-                ♻️ Restaurer
+                <RotateCcw size={15} strokeWidth={1.75} />
+                Restaurer
               </button>
             ) : (
               <button
@@ -104,11 +110,13 @@ export default function MenuTexte({ texte, onFermer, onSupprime }: Props) {
                   onFermer();
                 }}
               >
-                🗄 Archiver
+                <Archive size={15} strokeWidth={1.75} />
+                Archiver
               </button>
             )}
             <button className="bouton" style={{ color: "var(--rouge)" }} onClick={() => setMode("supprimer")}>
-              🗑 Supprimer définitivement
+              <Trash2 size={15} strokeWidth={1.75} />
+              Supprimer définitivement
             </button>
           </div>
         )}

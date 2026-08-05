@@ -1,3 +1,4 @@
+import { X, Plus } from "lucide-react";
 import type { PartRoue } from "@/types/roue";
 import { pourcentVersMicro, microVersPourcent, sommeMicro, ECHELLE_MICRO } from "@/types/roue";
 import { genId } from "@/lib/id";
@@ -51,8 +52,8 @@ export default function EditionPoids({ parts, onChange }: Props) {
               style={{ flex: 1, minWidth: 70 }}
             />
             <span className="texte-att">%</span>
-            <button className="bouton-icone" onClick={() => retirer(p.id)}>
-              ×
+            <button className="bouton-icone" onClick={() => retirer(p.id)} aria-label="Retirer">
+              <X size={16} strokeWidth={1.75} />
             </button>
           </div>
         ))}
@@ -60,7 +61,8 @@ export default function EditionPoids({ parts, onChange }: Props) {
 
       <div className="ligne-entre">
         <button className="bouton" onClick={ajouter}>
-          + Part
+          <Plus size={14} strokeWidth={1.75} />
+          Part
         </button>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           {totalPct < 100 && (

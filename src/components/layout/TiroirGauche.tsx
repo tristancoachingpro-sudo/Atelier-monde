@@ -1,5 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
+import { Search, Settings, Archive } from "lucide-react";
 import { db } from "@/db/db";
 import type { Entite } from "@/types/entites";
 import EntiteCliquable from "@/components/entite/EntiteCliquable";
@@ -42,13 +43,14 @@ export default function TiroirGauche({ onFermer }: { onFermer: () => void }) {
       <div className="tiroir">
         <div
           className="champ"
-          style={{ marginBottom: 16, cursor: "pointer" }}
+          style={{ marginBottom: 16, cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}
           onClick={() => {
             navigate("/recherche");
             onFermer();
           }}
         >
-          🔍 Recherche globale…
+          <Search size={16} strokeWidth={1.75} />
+          Recherche globale…
         </div>
 
         <div className="titre-h2">Univers</div>
@@ -72,21 +74,25 @@ export default function TiroirGauche({ onFermer }: { onFermer: () => void }) {
         <div style={{ borderTop: "1px solid var(--bordure)", paddingTop: 12 }}>
           <div
             className="arbre-noeud"
+            style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}
             onClick={() => {
               navigate("/parametres");
               onFermer();
             }}
           >
-            ⚙ Paramètres
+            <Settings size={15} strokeWidth={1.75} />
+            Paramètres
           </div>
           <div
             className="arbre-noeud"
+            style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}
             onClick={() => {
               navigate("/archives");
               onFermer();
             }}
           >
-            🗄 Archives
+            <Archive size={15} strokeWidth={1.75} />
+            Archives
           </div>
         </div>
       </div>

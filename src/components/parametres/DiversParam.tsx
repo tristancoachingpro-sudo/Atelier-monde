@@ -1,4 +1,5 @@
 import { useLiveQuery } from "dexie-react-hooks";
+import { Download } from "lucide-react";
 import { db } from "@/db/db";
 import { telechargerExport, importerTout } from "@/db/exportImport";
 import { listerBackups, restaurerBackup, telechargerBackup } from "@/db/backups";
@@ -89,8 +90,8 @@ export default function DiversParam() {
             <div key={b.id} className="ligne-entre">
               <span>{new Date(b.creeLe).toLocaleString("fr-FR")}</span>
               <div style={{ display: "flex", gap: 6 }}>
-                <button className="bouton" onClick={() => telechargerBackup(b.id)}>
-                  ⬇
+                <button className="bouton" onClick={() => telechargerBackup(b.id)} aria-label="Télécharger">
+                  <Download size={15} strokeWidth={1.75} />
                 </button>
                 <button
                   className="bouton"

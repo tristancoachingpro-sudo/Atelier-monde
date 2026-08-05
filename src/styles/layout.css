@@ -7,6 +7,7 @@
   display: flex;
   background: var(--fond-eleve);
   border-top: 1px solid var(--bordure);
+  box-shadow: 0 -1px 0 color-mix(in srgb, var(--accent) 12%, transparent);
   z-index: 40;
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -18,10 +19,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   color: var(--texte-att);
   text-decoration: none;
-  font-size: 0.66rem;
+  font-size: 0.68rem;
+  font-family: var(--police-ui);
   padding: 0 2px;
 }
 
@@ -36,8 +38,10 @@
   color: var(--accent);
 }
 
-.barre-basse .icone {
-  font-size: 1.2rem;
+.barre-basse svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.75;
 }
 
 .entete-app {
@@ -73,7 +77,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
   box-shadow: var(--ombre);
   z-index: 50;
 }
@@ -172,4 +175,219 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+/* Eirval — section de lore fixe */
+.eirval-hero {
+  position: relative;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, var(--fond-eleve)), var(--fond-eleve));
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 22px;
+  box-shadow: var(--ombre), inset 0 0 40px color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.eirval-hero::before,
+.eirval-hero::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  pointer-events: none;
+}
+
+.eirval-hero::before {
+  top: 7px;
+  left: 7px;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 3px 0 0 0;
+}
+
+.eirval-hero::after {
+  bottom: 7px;
+  right: 7px;
+  border-left: none;
+  border-top: none;
+  border-radius: 0 0 3px 0;
+}
+
+.eirval-hero-titre {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--police-titre);
+  font-size: 1.9rem;
+  letter-spacing: 0.015em;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.eirval-hero-texte {
+  white-space: pre-wrap;
+  line-height: 1.65;
+  color: var(--texte);
+}
+
+/* Eirval — journal du monde */
+.journal-liste {
+  position: relative;
+  padding-left: 20px;
+}
+
+.journal-liste::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: linear-gradient(180deg, var(--accent-att), var(--bordure));
+}
+
+.journal-entree {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+.journal-entree::before {
+  content: "";
+  position: absolute;
+  left: -20px;
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.journal-date {
+  font-family: var(--police-ui);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent-secondaire);
+  margin-bottom: 2px;
+}
+
+.journal-titre {
+  font-family: var(--police-titre);
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+}
+
+.journal-texte {
+  white-space: pre-wrap;
+  line-height: 1.55;
+  color: var(--texte-att);
+}
+
+/* Eirval — tuiles codex */
+.grille-tuiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.tuile-codex {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 8px;
+  background: var(--fond-eleve);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  color: var(--texte);
+  text-align: center;
+  font-size: 0.78rem;
+  font-family: var(--police-ui);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--texte) 5%, transparent);
+}
+
+.tuile-codex:active {
+  background: var(--fond-survol);
+  border-color: var(--accent-att);
+}
+
+.tuile-codex svg {
+  color: var(--accent);
+}
+
+/* Eirval — stats en chiffres */
+.grille-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.stat-tuile {
+  background: var(--fond-eleve);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 14px 10px;
+  text-align: center;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--texte) 5%, transparent);
+}
+
+.stat-tuile .valeur {
+  font-family: var(--police-titre);
+  font-size: 1.5rem;
+  color: var(--accent);
+  display: block;
+}
+
+.stat-tuile .label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--texte-att);
+}
+
+/* Codex — épinglés */
+.codex-epingles {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 18px;
+}
+
+.codex-epingle-item {
+  flex: 0 0 auto;
+  min-width: 108px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 10px;
+  background: var(--fond-eleve);
+  border: 1px solid var(--accent-att);
+  border-radius: var(--rayon);
+  color: var(--texte);
+  text-align: center;
+  font-size: 0.82rem;
+}
+
+.roue-pointeur {
+  width: 0;
+  height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-top: 14px solid var(--accent);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4));
+}
+
+/* Écrire — bascule Scènes / Textes */
+.segmente {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.segmente button {
+  flex: 1;
 }

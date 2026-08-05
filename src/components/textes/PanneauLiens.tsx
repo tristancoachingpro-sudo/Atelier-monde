@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Gem, MapPin, BookOpen, CircleHelp, type LucideIcon } from "lucide-react";
 import { extraireLiens, resoudreLiens, cheminVers, type LienResolu } from "@/lib/liensResolus";
 
-const ICONE: Record<string, string> = {
-  entite: "◈",
-  scene: "⌖",
-  texte: "📖",
-  introuvable: "？",
+const ICONE: Record<string, LucideIcon> = {
+  entite: Gem,
+  scene: MapPin,
+  texte: BookOpen,
+  introuvable: CircleHelp,
 };
 
 /** Liste les [[...]] du contenu et les rend cliquables, quel que soit ce qu'ils désignent. */
@@ -39,6 +40,7 @@ export default function PanneauLiens({ contenu }: { contenu: string }) {
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
         {liens.map((l) => {
           const chemin = cheminVers(l);
+          const Icone = ICONE[l.cible];
           return (
             <span
               key={l.nom}
@@ -49,7 +51,7 @@ export default function PanneauLiens({ contenu }: { contenu: string }) {
               }}
               onClick={() => chemin && navigate(chemin)}
             >
-              {ICONE[l.cible]} {l.nom}
+              <Icone size={12} strokeWidth={1.75} /> {l.nom}
               {l.detail && <span className="texte-att"> · {l.detail}</span>}
             </span>
           );

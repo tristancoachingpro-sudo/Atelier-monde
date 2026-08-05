@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import { ChevronUp, ChevronDown } from "lucide-react";
 import { db } from "@/db/db";
 import { genId, maintenant } from "@/lib/id";
 import type { TypeEntite } from "@/types/entites";
@@ -107,10 +108,10 @@ function LigneSection({
       </span>
       <div style={{ display: "flex", gap: 4 }}>
         <button className="bouton-icone" onClick={onMonter} disabled={premier} aria-label="Monter">
-          ↑
+          <ChevronUp size={16} strokeWidth={1.75} />
         </button>
         <button className="bouton-icone" onClick={onDescendre} disabled={dernier} aria-label="Descendre">
-          ↓
+          <ChevronDown size={16} strokeWidth={1.75} />
         </button>
       </div>
     </div>

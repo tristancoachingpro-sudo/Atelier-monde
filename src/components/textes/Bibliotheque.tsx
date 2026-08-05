@@ -6,7 +6,7 @@ import { motsDuTexte, type Texte } from "@/types/textes";
 import { useAppuiLong } from "@/hooks/useAppuiLong";
 import MenuTexte from "./MenuTexte";
 
-export default function Bibliotheque() {
+export default function Bibliotheque({ masquerEntete }: { masquerEntete?: boolean }) {
   const navigate = useNavigate();
   const [filtre, setFiltre] = useState("");
   const [q, setQ] = useState("");
@@ -28,13 +28,17 @@ export default function Bibliotheque() {
     )
     .sort((a, b) => b.modifieLe.localeCompare(a.modifieLe));
 
-  return (
-    <div className="ecran conteneur">
-      <h1 className="titre-h1">Bibliothèque</h1>
-      <p className="texte-att" style={{ marginBottom: 16 }}>
-        Les écrits longs de ton univers : histoires suivies, mais aussi les livres, journaux et
-        grimoires qui existent <em>dans</em> le monde.
-      </p>
+  const contenu = (
+    <>
+      {!masquerEntete && (
+        <>
+          <h1 className="titre-h1">Bibliothèque</h1>
+          <p className="texte-att" style={{ marginBottom: 16 }}>
+            Les écrits longs de ton univers : histoires suivies, mais aussi les livres, journaux et
+            grimoires qui existent <em>dans</em> le monde.
+          </p>
+        </>
+      )}
 
       <button className="bouton bouton-accent" style={{ marginBottom: 12 }} onClick={() => navigate("/texte/nouveau")}>
         + Nouveau texte
@@ -97,7 +101,12 @@ export default function Bibliotheque() {
       <div className="texte-att" style={{ marginTop: 12, fontSize: "0.8rem" }}>
         Appui long sur un texte pour le renommer, l'archiver ou le supprimer.
       </div>
-    </div>
+    </>
+  );
+
+  if (masquerEntete) return contenu;
+  return (
+    <div className="ecran conteneur">{contenu}</div>
   );
 }
 

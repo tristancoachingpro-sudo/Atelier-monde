@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import { TriangleAlert } from "lucide-react";
 import { db } from "@/db/db";
 import type { Scene, Segment } from "@/types/scenes";
 import type { Avertissement } from "@/types/avertissements";
@@ -29,7 +30,7 @@ export default function AvertissementsSegment({ scene, segment }: { scene: Scene
       {visibles.map((a) => (
         <div key={a.cle} style={{ position: "relative" }}>
           <button className="pastille" style={{ color: "var(--accent)" }} onClick={() => setOuvert(ouvert === a.cle ? null : a.cle)}>
-            ⚠
+            <TriangleAlert size={13} strokeWidth={1.75} />
           </button>
           {ouvert === a.cle && (
             <div className="carte-ui" style={{ position: "absolute", zIndex: 20, width: 260, top: "110%" }}>

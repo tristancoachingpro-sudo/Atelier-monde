@@ -1,32 +1,37 @@
 :root {
-  --fond: #12121a;
-  --fond-eleve: #1b1b26;
-  --fond-survol: #23233248;
-  --texte: #e8e6df;
-  --texte-att: #a5a3b5;
-  --accent: #c9a86a;
-  --accent-att: #8d764a;
-  --bordure: #2c2c3a;
-  --rouge: #d16060;
-  --vert: #6bbf8b;
-  --ombre: 0 4px 24px rgba(0, 0, 0, 0.4);
-  --rayon: 14px;
-  --rayon-petit: 8px;
-  --police-corps: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --police-titre: Georgia, "Iowan Old Style", serif;
-  --barre-basse-h: 64px;
+  /* Eirval — nuit : cuir, encre et laiton */
+  --fond: #14100b;
+  --fond-eleve: #1f1810;
+  --fond-survol: #2a20153a;
+  --texte: #ece2c9;
+  --texte-att: #a89878;
+  --accent: #c08a3e;
+  --accent-att: #8c6428;
+  --accent-secondaire: #6f8f6a;
+  --bordure: #382c1d;
+  --rouge: #b5483d;
+  --vert: #6f9b6f;
+  --ombre: 0 6px 28px rgba(0, 0, 0, 0.55);
+  --rayon: 10px;
+  --rayon-petit: 6px;
+  --police-titre: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --police-corps: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --police-ui: -apple-system, "Segoe UI", system-ui, sans-serif;
+  --barre-basse-h: 68px;
 }
 
 :root[data-theme="clair"] {
-  --fond: #f6f3ec;
-  --fond-eleve: #ffffff;
-  --fond-survol: #00000010;
-  --texte: #201f1a;
-  --texte-att: #6b6858;
+  /* Eirval — jour : parchemin */
+  --fond: #ece0c4;
+  --fond-eleve: #f8f0da;
+  --fond-survol: #00000012;
+  --texte: #2b2013;
+  --texte-att: #6b5a3a;
   --accent: #8a5a2b;
-  --accent-att: #b98847;
-  --bordure: #ddd6c4;
-  --ombre: 0 4px 24px rgba(0, 0, 0, 0.08);
+  --accent-att: #6b4620;
+  --accent-secondaire: #4f6b4a;
+  --bordure: #cdba8c;
+  --ombre: 0 6px 24px rgba(60, 40, 10, 0.14);
 }
 
 * {
@@ -41,7 +46,12 @@ body,
 
 body {
   margin: 0;
-  background: var(--fond);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
+      repeat,
+    radial-gradient(ellipse 900px 500px at 50% -10%, color-mix(in srgb, var(--accent) 12%, transparent), transparent),
+    radial-gradient(ellipse 800px 600px at 50% 110%, color-mix(in srgb, black 18%, transparent), transparent),
+    var(--fond);
   color: var(--texte);
   font-family: var(--police-corps);
   -webkit-tap-highlight-color: transparent;
@@ -52,7 +62,7 @@ button,
 input,
 textarea,
 select {
-  font-family: inherit;
+  font-family: var(--police-ui);
   color: inherit;
 }
 
@@ -82,18 +92,40 @@ a {
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
   padding: 16px;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--texte) 4%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 4%, transparent);
 }
 
 .titre-h1 {
+  position: relative;
+  display: inline-block;
   font-family: var(--police-titre);
-  font-size: 1.6rem;
-  margin: 0 0 12px;
+  font-size: 1.7rem;
+  letter-spacing: 0.01em;
+  margin: 0 0 18px;
+  padding-bottom: 9px;
+  color: var(--texte);
+}
+
+.titre-h1::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  bottom: 0;
+  width: 46px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent);
 }
 
 .titre-h2 {
-  font-family: var(--police-titre);
-  font-size: 1.2rem;
-  margin: 0 0 8px;
+  font-family: var(--police-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--accent-att);
+  margin: 0 0 10px;
 }
 
 .texte-att {
@@ -108,6 +140,7 @@ a {
   border: 1px solid var(--bordure);
   border-radius: var(--rayon-petit);
   font-size: 1rem;
+  font-family: var(--police-corps);
 }
 
 .champ:focus {
@@ -116,11 +149,21 @@ a {
 }
 
 .bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   padding: 10px 16px;
   border-radius: var(--rayon-petit);
   background: var(--fond-eleve);
   border: 1px solid var(--bordure);
-  font-size: 0.95rem;
+  font-size: 0.92rem;
+  font-family: var(--police-ui);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.bouton:hover {
+  border-color: var(--accent-att);
 }
 
 .bouton:active {
@@ -128,10 +171,11 @@ a {
 }
 
 .bouton-accent {
-  background: var(--accent);
-  color: #14140f;
-  border-color: var(--accent);
+  background: linear-gradient(180deg, var(--accent), var(--accent-att));
+  color: #1c1206;
+  border-color: var(--accent-att);
   font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .bouton-icone {
@@ -149,14 +193,22 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 999px;
   background: var(--fond-survol);
   font-size: 0.78rem;
+  font-family: var(--police-ui);
 }
 
 .scroll-x {
   overflow-x: auto;
+}
+
+.trait-orne {
+  height: 1px;
+  margin: 20px 0;
+  background: linear-gradient(90deg, transparent, var(--bordure) 20%, var(--accent-att) 50%, var(--bordure) 80%, transparent);
+  opacity: 0.7;
 }
 
 ::-webkit-scrollbar {

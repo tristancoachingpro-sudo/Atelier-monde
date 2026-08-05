@@ -5,6 +5,7 @@ export interface Univers {
   ambianceDefautId?: string;
   dernierExportLe?: string;
   derniereHorlogeUtiliseeId?: string;
+  loreMonde?: string; // nature d'Eirval, ses lois, ses cultures — texte de fond quasi permanent
 }
 
 export function universParDefaut(): Univers {

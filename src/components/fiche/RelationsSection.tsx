@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
+import { ArrowRight, ArrowLeft, ArrowLeftRight, Plus } from "lucide-react";
 import { db } from "@/db/db";
 import { genId, maintenant } from "@/lib/id";
 import type { Orientation } from "@/types/relations";
@@ -40,7 +41,8 @@ export default function RelationsSection({ entiteId }: { entiteId: string }) {
       <div className="ligne-entre">
         <div className="titre-h2">Relations</div>
         <button className="bouton" onClick={() => setAjout((a) => !a)}>
-          + Relation
+          <Plus size={14} strokeWidth={1.75} />
+          Relation
         </button>
       </div>
 
@@ -76,10 +78,10 @@ export default function RelationsSection({ entiteId }: { entiteId: string }) {
         {relations.map((r) => {
           const autreId = r.sourceId === entiteId ? r.cibleId : r.sourceId;
           const autre = autres?.find((a) => a?.id === autreId);
-          const fleche = r.orientation === "uni" ? (r.sourceId === entiteId ? "→" : "←") : "↔";
+          const IconeFleche = r.orientation === "uni" ? (r.sourceId === entiteId ? ArrowRight : ArrowLeft) : ArrowLeftRight;
           return (
             <div key={r.id} className="pastille" style={{ cursor: "pointer" }} onClick={() => navigate(`/fiche/${autreId}`)}>
-              {r.type} {fleche} {autre?.nom ?? "…"}
+              {r.type} <IconeFleche size={12} strokeWidth={1.75} /> {autre?.nom ?? "…"}
             </div>
           );
         })}

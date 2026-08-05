@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import { MapPin } from "lucide-react";
 import { db } from "@/db/db";
 import type { DateJeu } from "@/types/temps";
 import { calendrierDeLieu, formaterDate } from "@/lib/calendrier";
@@ -33,7 +34,10 @@ export default function SelecteurLieuDate({ lieuId, date, onValider, onAnnuler }
 
   return (
     <div className="carte-ui" style={{ marginBottom: 12 }}>
-      <div className="titre-h2">⌖ Lieu et date</div>
+      <div className="titre-h2" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <MapPin size={13} strokeWidth={1.75} />
+        Lieu et date
+      </div>
       <input
         className="champ"
         placeholder="Chercher un lieu…"

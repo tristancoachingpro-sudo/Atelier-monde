@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import { X } from "lucide-react";
 import { db } from "@/db/db";
 import { genId, maintenant } from "@/lib/id";
 
@@ -49,8 +50,8 @@ export default function ModelesRoueParam() {
         {modeles.map((m) => (
           <div key={m.id} className="carte-ui ligne-entre">
             <span>{m.nom}</span>
-            <button className="bouton-icone" onClick={() => supprimer(m.id)}>
-              ×
+            <button className="bouton-icone" onClick={() => supprimer(m.id)} aria-label="Supprimer">
+              <X size={16} strokeWidth={1.75} />
             </button>
           </div>
         ))}

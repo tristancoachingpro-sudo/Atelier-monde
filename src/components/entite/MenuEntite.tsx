@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { X, FileText, Pencil, Shuffle, RotateCcw, Archive, Trash2 } from "lucide-react";
 import { db } from "@/db/db";
 import { maintenant } from "@/lib/id";
 import { archiverEntite, restaurerEntite, supprimerDefinitivement } from "@/lib/entites";
@@ -52,7 +53,7 @@ export default function MenuEntite({ entite, onFermer, onSupprimee }: Props) {
             <div className="texte-att">{labelDe(entite.type)}</div>
           </div>
           <button className="bouton-icone" onClick={onFermer} aria-label="Fermer">
-            ×
+            <X size={18} strokeWidth={1.75} />
           </button>
         </div>
 
@@ -65,13 +66,16 @@ export default function MenuEntite({ entite, onFermer, onSupprimee }: Props) {
                 navigate(`/fiche/${entite.id}`);
               }}
             >
-              📄 Ouvrir la fiche
+              <FileText size={15} strokeWidth={1.75} />
+              Ouvrir la fiche
             </button>
             <button className="bouton" onClick={() => setMode("renommer")}>
-              ✏️ Renommer
+              <Pencil size={15} strokeWidth={1.75} />
+              Renommer
             </button>
             <button className="bouton" onClick={() => setMode("type")}>
-              🔀 Changer de type
+              <Shuffle size={15} strokeWidth={1.75} />
+              Changer de type
             </button>
             {entite.archive ? (
               <button
@@ -81,7 +85,8 @@ export default function MenuEntite({ entite, onFermer, onSupprimee }: Props) {
                   onFermer();
                 }}
               >
-                ♻️ Restaurer
+                <RotateCcw size={15} strokeWidth={1.75} />
+                Restaurer
               </button>
             ) : (
               <button
@@ -91,11 +96,13 @@ export default function MenuEntite({ entite, onFermer, onSupprimee }: Props) {
                   onFermer();
                 }}
               >
-                🗄 Archiver
+                <Archive size={15} strokeWidth={1.75} />
+                Archiver
               </button>
             )}
             <button className="bouton" style={{ color: "var(--rouge)" }} onClick={() => setMode("supprimer")}>
-              🗑 Supprimer définitivement
+              <Trash2 size={15} strokeWidth={1.75} />
+              Supprimer définitivement
             </button>
           </div>
         )}

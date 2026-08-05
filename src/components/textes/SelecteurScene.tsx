@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import { X } from "lucide-react";
 import { db } from "@/db/db";
 import { estBrouillon } from "@/types/scenes";
 
@@ -26,7 +27,7 @@ export default function SelecteurScene({ onChoisir, onAnnuler, dejaUtilisees }: 
         <div className="ligne-entre" style={{ marginBottom: 12 }}>
           <div style={{ fontFamily: "var(--police-titre)", fontSize: "1.1rem" }}>Insérer une scène</div>
           <button className="bouton-icone" onClick={onAnnuler} aria-label="Fermer">
-            ×
+            <X size={18} strokeWidth={1.75} />
           </button>
         </div>
 

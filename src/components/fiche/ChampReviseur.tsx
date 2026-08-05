@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import type { ChampRevise } from "@/types/champs";
 import { texteAuDate } from "@/types/champs";
 import type { DateJeu } from "@/types/temps";
@@ -32,7 +33,7 @@ export default function ChampReviseur({ label, champ, dateAffichage, onAjouterRe
     <div style={{ marginBottom: 14 }}>
       <div className="ligne-entre" onClick={() => repliable && setOuvert((o) => !o)} style={{ cursor: repliable ? "pointer" : "default" }}>
         <div className="texte-att">{label}</div>
-        {repliable && <span className="texte-att">{ouvert ? "▾" : "▸"}</span>}
+        {repliable && <span className="texte-att">{ouvert ? <ChevronDown size={14} strokeWidth={1.75} /> : <ChevronRight size={14} strokeWidth={1.75} />}</span>}
       </div>
       {ouvert && (
         <>

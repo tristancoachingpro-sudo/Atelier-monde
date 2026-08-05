@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import { MapPin } from "lucide-react";
 import { db } from "@/db/db";
 import { calendrierDeLieu, formaterDate } from "@/lib/calendrier";
 import type { Scene } from "@/types/scenes";
@@ -66,8 +67,9 @@ export default function ChapitreScene({ sceneId }: { sceneId: string }) {
       {segments.map((s) => (
         <div key={s.ordre} style={{ marginBottom: 16 }}>
           {(s.lieu || s.date) && (
-            <div style={{ color: "var(--accent)", fontSize: "0.85rem", marginBottom: 6 }}>
-              ⌖ {s.lieu}
+            <div style={{ color: "var(--accent)", fontSize: "0.85rem", marginBottom: 6, display: "flex", alignItems: "center", gap: 5 }}>
+              <MapPin size={13} strokeWidth={1.75} />
+              {s.lieu}
               {s.date && ` — ${s.date}`}
             </div>
           )}
