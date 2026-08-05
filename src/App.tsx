@@ -28,6 +28,7 @@ import Archives from "@/components/archives/Archives";
 import Recherche from "@/components/recherche/Recherche";
 import Arcs from "@/components/arcs/Arcs";
 import TableauView from "@/components/tableau/TableauView";
+import CoherenceView from "@/components/coherence/CoherenceView";
 
 function Layout() {
   const [tiroirOuvert, setTiroirOuvert] = useState(false);
@@ -54,6 +55,7 @@ function Layout() {
         <Route path="/recherche" element={<Recherche />} />
         <Route path="/arcs" element={<Arcs />} />
         <Route path="/tableau" element={<TableauView />} />
+        <Route path="/coherence" element={<CoherenceView />} />
       </Routes>
 
       <BarreBasse />
