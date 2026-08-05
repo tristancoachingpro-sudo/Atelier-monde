@@ -39,23 +39,46 @@ npm run typecheck  # vérification des types
 
 ## Ce que contient l'app
 
-- **Hiérarchie spatiale** galaxie → système → planète → région → ville → lieu, tous les niveaux
-  optionnels et insérables a posteriori.
-- **Entités** (lieux, personnages, factions, pouvoirs, objets, espèces, axiomes) avec des champs
-  à **révisions datées** : une entité reste unique toute sa vie, ce sont ses champs qui évoluent.
-- **Stats à paliers descriptifs**, nommés librement, avec correspondance chiffrée bidirectionnelle
-  et création de nouveaux paliers à la demande quand une valeur sort du barème.
+- **Un monde unique, Eirval**, avec une hiérarchie spatiale région → ville → lieu, tous les niveaux
+  optionnels et insérables a posteriori. Une fiche fixe pour Eirval elle-même (calendrier, notes du
+  monde, journal du monde).
+- **Entités** (lieux, personnages, factions, pouvoirs, objets, espèces, axiomes, et tout type
+  personnalisé) avec des champs à **révisions datées** : une entité reste unique toute sa vie, ce
+  sont ses champs qui évoluent. Alias, tags transversaux et image (redimensionnée avant stockage)
+  sur chaque fiche.
+- **`SelecteurEntite`** unique et partagé partout dans l'app : recherche insensible aux accents,
+  filtres par type, entités récentes ou épinglées en premier, création en ligne sans quitter
+  l'écran en cours.
+- **Types de champs** sur les sections de fiche : texte, date, nombre (avec unité), choix (unique
+  ou multiple), booléen, couleur, liste — au-delà du texte libre, avec la même mécanique de
+  révisions datées et d'affichage à une date passée pour tous.
+- **Stats à paliers descriptifs**, nommés librement, avec correspondance chiffrée bidirectionnelle,
+  création de nouveaux paliers à la demande, et **modificateurs** éditables sur toute entité.
 - **Scènes découpées en segments**, chacun ancré à un lieu et une date ; éditeur plein écran avec
-  autocomplete `[[ ]]` et création d'entité en ligne.
-- **États définis par l'utilisateur** (mort, rasée, borgne, épuisé…) avec propagation, expiration
-  et modificateurs de stats — le seul mécanisme de saisie que l'app demande.
-- **Horloges locales par planète**, sans temps universel ; les points de synchronisation entre
-  frises émergent des scènes.
+  autocomplete `[[ ]]`, barre d'outils tactile pour insérer une entité, et création d'entité en
+  ligne.
+- **Arcs narratifs** (route `/arcs`) : renommer, décrire, clore, archiver, réordonner leurs scènes.
+- **États définis par l'utilisateur** (mort, rasée, borgne, épuisé…) avec propagation, expiration,
+  modificateurs de stats, note et date de fin, et une gestion complète (actifs et passés) sur
+  chaque fiche.
+- **Relations** modifiables et supprimables, avec note, et **types de relation** définis par
+  l'utilisateur portant des champs typés (route commerciale, lien de vassalité…) sans avoir besoin
+  de créer un type d'entité artificiel.
+- **Horloges locales**, sans temps universel ; les points de synchronisation entre frises émergent
+  des scènes.
 - **Roue de probabilités** accessible partout, en mode libre ou en comparaison de stats, avec des
   poids en décimal exact (jamais de flottant binaire).
+- **Recherche** dans les noms, alias, tags, le texte de toutes les révisions de tous les champs et
+  les notes en vrac, avec extrait de contexte et tri par pertinence.
+- **Vue tableau** par type d'entité : colonnes sélectionnables (champs typés, stats, habitants,
+  nombre de scènes), tri, totaux, export CSV.
+- **Écran de cohérence**, en lecture seule : liens introuvables, relations orphelines, doublons de
+  nom, entités isolées, scènes en suspens… présentés comme des chantiers ouverts, jamais corrigés
+  automatiquement.
 - **Vues de lecture** : chronologie, carte spatiale générée, Codex contemplatif avec ambiances
-  héritées par lieu.
-- **Export / import JSON** complet et versionné, backups automatiques locaux.
+  héritées par lieu et filtre par tag.
+- **Export / import JSON** complet et versionné (parcourt dynamiquement toutes les tables, y
+  compris les futures), backups automatiques locaux, stockage persistant.
 
 ## Stack
 
