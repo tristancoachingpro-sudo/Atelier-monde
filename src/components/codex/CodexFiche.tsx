@@ -4,6 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { ArrowLeft } from "lucide-react";
 import { db } from "@/db/db";
 import { texteAuDate } from "@/types/champs";
+import { formaterPourAffichage } from "@/lib/valeursChamp";
 import { ambianceEffective } from "@/lib/ambiance";
 import type { Ambiance } from "@/types/ambiances";
 import { positionActuelle } from "@/lib/position";
@@ -30,8 +31,12 @@ export default function CodexFiche() {
   ) ?? [];
 
   const sections = [
-    ...[...defs].sort((a, b) => a.ordre - b.ordre).map((s) => ({ cle: s.id, nom: s.nom })),
-    ...[...(entite?.sectionsPerso ?? [])].sort((a, b) => a.ordre - b.ordre).map((s) => ({ cle: s.id, nom: s.nom })),
+    ...[...defs]
+      .sort((a, b) => a.ordre - b.ordre)
+      .map((s) => ({ cle: s.id, nom: s.nom, typeChamp: s.typeChamp, unite: s.unite })),
+    ...[...(entite?.sectionsPerso ?? [])]
+      .sort((a, b) => a.ordre - b.ordre)
+      .map((s) => ({ cle: s.id, nom: s.nom, typeChamp: undefined, unite: undefined })),
   ];
 
   useEffect(() => {
@@ -65,13 +70,22 @@ export default function CodexFiche() {
           <ArrowLeft size={15} strokeWidth={1.75} />
           Codex
         </button>
+        {entite.imageDataUrl && (
+          <img
+            src={entite.imageDataUrl}
+            alt=""
+            style={{ width: "100%", maxHeight: 320, objectFit: "cover", borderRadius: 12, marginBottom: 12 }}
+          />
+        )}
         <div className="texte-att">{labelDe(entite.type)}</div>
         <h1 style={{ fontFamily: ambiance.policeTitre, fontSize: "1.8rem", marginBottom: 16, color: ambiance.couleurAccent }}>{entite.nom}</h1>
 
         {positionNom && <p style={{ fontFamily: ambiance.policeCorps }}>Actuellement à {positionNom}.</p>}
 
         {sections.map((s) => {
-          const texte = texteAuDate(entite.champs[s.cle]);
+          const brut = texteAuDate(entite.champs[s.cle]);
+          if (!brut) return null;
+          const texte = formaterPourAffichage({ typeChamp: s.typeChamp, unite: s.unite }, brut);
           if (!texte) return null;
           return (
             <div key={s.cle} style={{ marginBottom: 16, fontFamily: ambiance.policeCorps }}>

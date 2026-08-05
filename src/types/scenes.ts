@@ -32,6 +32,10 @@ export function estBrouillon(scene: Scene): boolean {
   return scene.segments.some((s) => !s.lieuId || !s.date);
 }
 
+export function motsDeScene(scene: Scene): number {
+  return scene.segments.reduce((acc, s) => acc + (s.texte.trim() ? s.texte.trim().split(/\s+/).length : 0), 0);
+}
+
 export interface Arc {
   id: string;
   titre: string;

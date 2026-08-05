@@ -15,7 +15,7 @@ export interface OrigineSegment {
   segmentOrdre: number;
 }
 
-function ajouterJours(cal: { joursParAn?: number } | undefined, d: DateJeu, jours: number): DateJeu {
+export function ajouterJours(cal: { joursParAn?: number } | undefined, d: DateJeu, jours: number): DateJeu {
   // approximation simple : on ajoute directement au champ "jour", en laissant l'an tel quel
   // suffisant pour comparer une expiration relative sans modéliser un calendrier complet ici.
   return { an: d.an, jour: d.jour + jours, heure: d.heure };

@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Users, Gauge, Plus } from "lucide-react";
+import { Users, Gauge, Plus, AtSign } from "lucide-react";
 import { db } from "@/db/db";
 import { genId, maintenant } from "@/lib/id";
 import {
@@ -22,7 +22,7 @@ import type { DateJeu } from "@/types/temps";
 import type { Refus } from "@/types/refus";
 import type { TypeEntite } from "@/types/entites";
 
-import EditeurTexte from "./EditeurTexte";
+import EditeurTexte, { type EditeurTexteHandle } from "./EditeurTexte";
 import MarqueurSegment from "./MarqueurSegment";
 import PanneauEntitesSegment from "./PanneauEntitesSegment";
 import ZoneConsequences from "./ZoneConsequences";
@@ -30,6 +30,7 @@ import AvertissementsSegment from "./AvertissementsSegment";
 import EcranRefus from "@/components/refus/EcranRefus";
 import { useRoue } from "@/state/RoueContext";
 import type { CibleLien } from "@/editor/liensExtension";
+import SelecteurEntite from "@/components/entite/SelecteurEntite";
 
 export default function Ecrire() {
   const { sceneId } = useParams<{ sceneId: string }>();
@@ -41,10 +42,12 @@ export default function Ecrire() {
   const [enAttente, setEnAttente] = useState<Record<number, { nom: string }[]>>({});
   const [creationArc, setCreationArc] = useState(false);
   const [titreNouvelArc, setTitreNouvelArc] = useState("");
+  const [insererEntitePour, setInsererEntitePour] = useState<number | null>(null);
   const arcs = useLiveQuery(() => db.arcs.filter((a) => !a.archive).toArray(), []) ?? [];
   const chargeIdRef = useRef<string | null>(null);
   const creationEnCoursRef = useRef(false);
   const sceneRef = useRef<Scene | null>(null);
+  const editeursRef = useRef<Map<number, EditeurTexteHandle>>(new Map());
 
   useEffect(() => {
     if (sceneId === "nouvelle" && !creationEnCoursRef.current) {
@@ -141,6 +144,16 @@ export default function Ecrire() {
     }
     setEnAttente((prev) => ({ ...prev, [ordre]: [...(prev[ordre] ?? []), { nom }] }));
     setPanneauOuvertPour(ordre);
+  }
+
+  /** insertion depuis la barre d'outils (bouton + Entité) plutôt qu'en tapant [[ : même résultat
+   * que l'autocomplétion, sans avoir à taper sur mobile. */
+  async function insererEntiteDansSegment(ordre: number, id: string) {
+    const entite = await db.entites.get(id);
+    if (!entite) return;
+    editeursRef.current.get(ordre)?.inserer(`[[${entite.nom}]]`);
+    setInsererEntitePour(null);
+    await handleLienChoisi(ordre, entite.nom, entite.id, "entite");
   }
 
   async function resoudreCreation(ordre: number, nom: string, type: TypeEntite) {
@@ -280,13 +293,37 @@ export default function Ecrire() {
             onChange={(l, d) => changerLieuDate(seg.ordre, l, d)}
             ouvrirParDefaut={seg.ordre === 0 && !seg.lieuId}
           />
+          <div style={{ marginBottom: 4 }}>
+            <button className="bouton" onClick={() => setInsererEntitePour(seg.ordre)}>
+              <AtSign size={14} strokeWidth={1.75} />
+              Entité
+            </button>
+          </div>
           <EditeurTexte
+            ref={(instance) => {
+              if (instance) editeursRef.current.set(seg.ordre, instance);
+              else editeursRef.current.delete(seg.ordre);
+            }}
             valeur={seg.texte}
             placeholder={seg.ordre === 0 ? "Il était une fois…" : "…"}
             onChange={(texte) => remplacerSegment(seg.ordre, { ...seg, texte })}
             onLienChoisi={(nom, id, cible) => handleLienChoisi(seg.ordre, nom, id, cible)}
             sceneCouranteId={scene.id}
           />
+          {insererEntitePour === seg.ordre && (
+            <>
+              <div className="tiroir-fond" onClick={() => setInsererEntitePour(null)} />
+              <div className="feuille-basse">
+                <div className="titre-h2" style={{ marginBottom: 8 }}>
+                  Insérer une entité
+                </div>
+                <SelecteurEntite
+                  onChoisir={(id) => insererEntiteDansSegment(seg.ordre, id)}
+                  onAnnuler={() => setInsererEntitePour(null)}
+                />
+              </div>
+            </>
+          )}
           <div className="ligne-entre" style={{ marginTop: 8 }}>
             <button className="bouton" onClick={() => setPanneauOuvertPour(seg.ordre)}>
               <Users size={15} strokeWidth={1.75} />

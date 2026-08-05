@@ -5,14 +5,28 @@ import { telechargerExport, importerTout } from "@/db/exportImport";
 import { listerBackups, restaurerBackup, telechargerBackup } from "@/db/backups";
 import { useState, useRef, useEffect } from "react";
 
+function formaterOctets(o: number): string {
+  if (o < 1024 * 1024) return `${(o / 1024).toFixed(0)} Ko`;
+  if (o < 1024 * 1024 * 1024) return `${(o / (1024 * 1024)).toFixed(1)} Mo`;
+  return `${(o / (1024 * 1024 * 1024)).toFixed(2)} Go`;
+}
+
 export default function DiversParam() {
   const univers = useLiveQuery(() => db.univers.get("univers"), []);
   const [backups, setBackups] = useState<Awaited<ReturnType<typeof listerBackups>>>([]);
   const fileRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [stockage, setStockage] = useState<{ usage: number; quota: number; persistant: boolean } | null>(null);
 
   useEffect(() => {
     listerBackups().then(setBackups);
+    (async () => {
+      const estimation = await navigator.storage?.estimate?.();
+      const persistant = (await navigator.storage?.persisted?.()) ?? false;
+      if (estimation) {
+        setStockage({ usage: estimation.usage ?? 0, quota: estimation.quota ?? 0, persistant });
+      }
+    })();
   }, []);
 
   if (!univers) return null;
@@ -22,8 +36,16 @@ export default function DiversParam() {
     if (!fichier) return;
     const texte = await fichier.text();
     try {
-      await importerTout(JSON.parse(texte));
-      setMessage("Import réussi.");
+      const resultat = await importerTout(JSON.parse(texte));
+      const recap = Object.entries(resultat.comptesParTable)
+        .filter(([, n]) => n > 0)
+        .map(([nom, n]) => `${nom} : ${n}`)
+        .join(" · ");
+      const avertissement =
+        resultat.tablesInconnues.length > 0
+          ? ` Ignoré (inconnu de cette version) : ${resultat.tablesInconnues.join(", ")}.`
+          : "";
+      setMessage(`Import réussi. ${recap}.${avertissement}`);
     } catch (err) {
       setMessage(`Échec de l'import : ${(err as Error).message}`);
     }
@@ -77,6 +99,12 @@ export default function DiversParam() {
           <input ref={fileRef} type="file" accept="application/json" hidden onChange={importerFichier} />
         </div>
         {message && <div className="texte-att">{message}</div>}
+        {stockage && (
+          <div className="texte-att" style={{ marginTop: 8 }}>
+            {formaterOctets(stockage.usage)} utilisés sur ~{formaterOctets(stockage.quota)} disponibles ·
+            stockage persistant : {stockage.persistant ? "oui" : "non"}
+          </div>
+        )}
       </div>
 
       <div className="carte-ui">

@@ -6,6 +6,7 @@ import { db } from "@/db/db";
 import { genId, maintenant } from "@/lib/id";
 import type { Entite } from "@/types/entites";
 import type { DateJeu } from "@/types/temps";
+import type { TypeChamp } from "@/types/sections";
 import { ajouterRevisionChamp } from "@/lib/entites";
 import ChampReviseur from "./ChampReviseur";
 
@@ -14,6 +15,11 @@ interface SectionAffichee {
   nom: string;
   repliable: boolean;
   perso: boolean;
+  typeChamp?: TypeChamp;
+  options?: string[];
+  choixMultiple?: boolean;
+  unite?: string;
+  aide?: string;
 }
 
 export default function SectionsFiche({ entite, dateAffichage }: { entite: Entite; dateAffichage?: DateJeu }) {
@@ -27,7 +33,17 @@ export default function SectionsFiche({ entite, dateAffichage }: { entite: Entit
 
   const duType: SectionAffichee[] = [...defs]
     .sort((a, b) => a.ordre - b.ordre)
-    .map((s) => ({ cle: s.id, nom: s.nom, repliable: s.repliable, perso: false }));
+    .map((s) => ({
+      cle: s.id,
+      nom: s.nom,
+      repliable: s.repliable,
+      perso: false,
+      typeChamp: s.typeChamp,
+      options: s.options,
+      choixMultiple: s.choixMultiple,
+      unite: s.unite,
+      aide: s.aide,
+    }));
 
   const perso: SectionAffichee[] = [...(entite.sectionsPerso ?? [])]
     .sort((a, b) => a.ordre - b.ordre)
@@ -67,7 +83,14 @@ export default function SectionsFiche({ entite, dateAffichage }: { entite: Entit
       {sections.map((s) => (
         <div key={s.cle} style={{ position: "relative" }}>
           <ChampReviseur
+            entiteId={entite.id}
+            cle={s.cle}
             label={s.nom}
+            aide={s.aide}
+            typeChamp={s.typeChamp}
+            options={s.options}
+            choixMultiple={s.choixMultiple}
+            unite={s.unite}
             champ={entite.champs[s.cle]}
             dateAffichage={dateAffichage}
             repliable={s.repliable}

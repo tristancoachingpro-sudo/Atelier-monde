@@ -1,6 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
-import { Search, Settings, Archive } from "lucide-react";
+import { Search, Settings, Archive, Table2, ListChecks } from "lucide-react";
 import { db } from "@/db/db";
 import type { Entite } from "@/types/entites";
 import EntiteCliquable from "@/components/entite/EntiteCliquable";
@@ -62,17 +62,56 @@ export default function TiroirGauche({ onFermer }: { onFermer: () => void }) {
           ))}
         </div>
 
-        <div className="titre-h2">Arcs en cours</div>
+        <div
+          className="titre-h2"
+          style={{ cursor: "pointer" }}
+          onClick={() => {
+            navigate("/arcs");
+            onFermer();
+          }}
+        >
+          Arcs en cours
+        </div>
         <div className="liste-simple" style={{ marginBottom: 20 }}>
           {arcs.length === 0 && <div className="texte-att">Aucun arc en cours.</div>}
           {arcs.map((a) => (
-            <div key={a.id} className="arbre-noeud">
+            <div
+              key={a.id}
+              className="arbre-noeud"
+              style={{ cursor: "pointer" }}
+              onClick={() => {
+                navigate("/arcs");
+                onFermer();
+              }}
+            >
               {a.titre}
             </div>
           ))}
         </div>
 
         <div style={{ borderTop: "1px solid var(--bordure)", paddingTop: 12 }}>
+          <div
+            className="arbre-noeud"
+            style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}
+            onClick={() => {
+              navigate("/tableau");
+              onFermer();
+            }}
+          >
+            <Table2 size={15} strokeWidth={1.75} />
+            Vue tableau
+          </div>
+          <div
+            className="arbre-noeud"
+            style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}
+            onClick={() => {
+              navigate("/coherence");
+              onFermer();
+            }}
+          >
+            <ListChecks size={15} strokeWidth={1.75} />
+            Cohérence
+          </div>
           <div
             className="arbre-noeud"
             style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}

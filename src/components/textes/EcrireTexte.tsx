@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowLeft, Paperclip, List, Plus, MapPin, Square } from "lucide-react";
+import { ArrowLeft, Paperclip, List, Plus, MapPin, Square, AtSign } from "lucide-react";
 import { db } from "@/db/db";
 import { creerTexte, sauvegarderTexte, nouveauChapitre, archiverTexte } from "@/lib/textes";
 import { CATEGORIES_SUGGEREES, motsDuTexte, type Texte } from "@/types/textes";
-import EditeurTexte from "@/components/ecrire/EditeurTexte";
+import EditeurTexte, { type EditeurTexteHandle } from "@/components/ecrire/EditeurTexte";
 import ChapitreScene from "./ChapitreScene";
 import SelecteurScene from "./SelecteurScene";
 import PanneauLiens from "./PanneauLiens";
@@ -13,6 +13,7 @@ import { trouverEntiteParNom, creerEntiteEnLigne } from "@/lib/liens";
 import type { CibleLien } from "@/editor/liensExtension";
 import { useTypesEntite } from "@/hooks/useTypesEntite";
 import type { Entite } from "@/types/entites";
+import SelecteurEntite from "@/components/entite/SelecteurEntite";
 
 export default function EcrireTexte() {
   const { texteId } = useParams<{ texteId: string }>();
@@ -24,10 +25,12 @@ export default function EcrireTexte() {
   const [sommaireOuvert, setSommaireOuvert] = useState(false);
   const [insertionScene, setInsertionScene] = useState(false);
   const [aCreer, setACreer] = useState<string | null>(null);
+  const [insererEntiteOuvert, setInsererEntiteOuvert] = useState(false);
   const arcs = useLiveQuery(() => db.arcs.filter((a) => !a.archive).toArray(), []) ?? [];
   const texteRef = useRef<Texte | null>(null);
   const chargeRef = useRef<string | null>(null);
   const creationRef = useRef(false);
+  const editeurRef = useRef<EditeurTexteHandle | null>(null);
 
   const entiteIdLiee = texte?.entiteId;
   const entiteLiee = useLiveQuery<Entite | undefined>(
@@ -79,6 +82,14 @@ export default function EcrireTexte() {
     if (id || cible !== "creation") return;
     const existante = await trouverEntiteParNom(nom);
     if (!existante) setACreer(nom);
+  }
+
+  async function insererEntite(id: string) {
+    const entite = await db.entites.get(id);
+    if (!entite) return;
+    editeurRef.current?.inserer(`[[${entite.nom}]]`);
+    setInsererEntiteOuvert(false);
+    await surLien(entite.nom, entite.id, "entite");
   }
 
   if (!texte) return null;
@@ -216,8 +227,15 @@ export default function EcrireTexte() {
             <ChapitreScene sceneId={courant.sceneId} />
           ) : (
             <>
+              <div style={{ marginBottom: 4 }}>
+                <button className="bouton" onClick={() => setInsererEntiteOuvert(true)}>
+                  <AtSign size={14} strokeWidth={1.75} />
+                  Entité
+                </button>
+              </div>
               <EditeurTexte
                 key={courant.id}
+                ref={editeurRef}
                 valeur={courant.texte}
                 placeholder="Raconte… Tape [[ pour renvoyer à une entité, une scène ou un autre texte."
                 onChange={(v) =>
@@ -229,6 +247,17 @@ export default function EcrireTexte() {
                 onLienChoisi={surLien}
                 texteCourantId={texte.id}
               />
+              {insererEntiteOuvert && (
+                <>
+                  <div className="tiroir-fond" onClick={() => setInsererEntiteOuvert(false)} />
+                  <div className="feuille-basse">
+                    <div className="titre-h2" style={{ marginBottom: 8 }}>
+                      Insérer une entité
+                    </div>
+                    <SelecteurEntite onChoisir={insererEntite} onAnnuler={() => setInsererEntiteOuvert(false)} />
+                  </div>
+                </>
+              )}
               <PanneauLiens contenu={courant.texte} />
             </>
           )}

@@ -3,7 +3,7 @@ import type { Entite } from "@/types/entites";
 import type { Scene, Arc } from "@/types/scenes";
 import type { StatDefinition } from "@/types/stats";
 import type { EtatDefinition, EtatApplique } from "@/types/etats";
-import type { Relation } from "@/types/relations";
+import type { Relation, TypeRelationDefinition } from "@/types/relations";
 import type { Calendrier } from "@/types/calendrier";
 import type { Ambiance } from "@/types/ambiances";
 import type { ModeleRoue, RoueNommee } from "@/types/roue";
@@ -15,7 +15,7 @@ import type { TypeDefinition } from "@/types/typesEntite";
 import type { Texte } from "@/types/textes";
 import type { EvenementJournal } from "@/types/journal";
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 export interface BackupMeta {
   id: string;
@@ -43,6 +43,7 @@ class AtelierDB extends Dexie {
   typeDefinitions!: EntityTable<TypeDefinition, "id">;
   textes!: EntityTable<Texte, "id">;
   journalMonde!: EntityTable<EvenementJournal, "id">;
+  typeRelationDefinitions!: EntityTable<TypeRelationDefinition, "id">;
 
   constructor() {
     super("atelier-de-monde");
@@ -75,6 +76,14 @@ class AtelierDB extends Dexie {
 
     this.version(4).stores({
       journalMonde: "id, creeLe",
+    });
+
+    // Champs optionnels ajoutés aux interfaces existantes (tags, typeChamp, imageDataUrl…) ne
+    // nécessitent pas d'upgrade function ; seuls l'index multi-entrée sur les tags et la nouvelle
+    // table typeRelationDefinitions le justifient ici.
+    this.version(5).stores({
+      entites: "id, type, parentId, origineId, archive, nom, *tags",
+      typeRelationDefinitions: "id, archive",
     });
   }
 }

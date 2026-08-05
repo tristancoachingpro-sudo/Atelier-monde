@@ -26,6 +26,9 @@ import CodexFiche from "@/components/codex/CodexFiche";
 import Parametres from "@/components/parametres/Parametres";
 import Archives from "@/components/archives/Archives";
 import Recherche from "@/components/recherche/Recherche";
+import Arcs from "@/components/arcs/Arcs";
+import TableauView from "@/components/tableau/TableauView";
+import CoherenceView from "@/components/coherence/CoherenceView";
 
 function Layout() {
   const [tiroirOuvert, setTiroirOuvert] = useState(false);
@@ -50,6 +53,9 @@ function Layout() {
         <Route path="/parametres/*" element={<Parametres />} />
         <Route path="/archives" element={<Archives />} />
         <Route path="/recherche" element={<Recherche />} />
+        <Route path="/arcs" element={<Arcs />} />
+        <Route path="/tableau" element={<TableauView />} />
+        <Route path="/coherence" element={<CoherenceView />} />
       </Routes>
 
       <BarreBasse />
@@ -70,6 +76,7 @@ export default function App() {
       await assurerSectionsInitiales();
       await assurerEntiteMonde();
       await snapshotQuotidienSiNecessaire();
+      navigator.storage?.persist?.().catch(() => {});
       setPret(true);
     })();
   }, []);

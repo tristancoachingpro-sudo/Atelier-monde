@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Menu, Settings, Plus } from "lucide-react";
+import { Menu, Search, Settings, Plus } from "lucide-react";
 import { useCreationRapide } from "@/state/CreationRapideContext";
 
 export default function Entete({ onOuvrirTiroir }: { onOuvrirTiroir: () => void }) {
@@ -14,6 +14,9 @@ export default function Entete({ onOuvrirTiroir }: { onOuvrirTiroir: () => void 
         </button>
       </div>
       <div className="droite">
+        <button className="bouton-icone" onClick={() => navigate("/recherche")} aria-label="Recherche">
+          <Search size={18} strokeWidth={1.75} />
+        </button>
         <button className="bouton-icone" onClick={() => navigate("/parametres")} aria-label="Paramètres">
           <Settings size={18} strokeWidth={1.75} />
         </button>

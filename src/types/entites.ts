@@ -40,6 +40,10 @@ export interface Entite {
   sectionsPerso?: SectionPerso[];
 
   epingle?: boolean; // favori, affiché en tête du Codex
+  /** absent = [], pour ne pas nécessiter de migration des entités déjà créées */
+  tags?: string[];
+  /** redimensionnée avant stockage (lib/image.ts), JPEG en data URL */
+  imageDataUrl?: string;
 
   notesEnVrac: string;
   archive: boolean;

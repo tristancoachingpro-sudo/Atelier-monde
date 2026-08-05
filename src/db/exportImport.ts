@@ -1,86 +1,42 @@
 import { db, SCHEMA_VERSION } from "@/db/db";
 
+/** Tables jamais incluses dans un export : on ne sauvegarde pas les sauvegardes dans une sauvegarde. */
+const TABLES_EXCLUES = new Set(["backups"]);
+
+function tablesExportables() {
+  return db.tables.filter((t) => !TABLES_EXCLUES.has(t.name));
+}
+
 export interface ExportData {
   schemaVersion: number;
   exporteLe: string;
-  entites: unknown[];
-  scenes: unknown[];
-  arcs: unknown[];
-  statDefinitions: unknown[];
-  etatDefinitions: unknown[];
-  etatAppliques: unknown[];
-  relations: unknown[];
-  calendriers: unknown[];
-  ambiances: unknown[];
-  modelesRoue: unknown[];
-  rouesNommees: unknown[];
-  pointsDeSync: unknown[];
-  univers: unknown[];
-  avertissementsIgnores: unknown[];
-  sectionDefinitions: unknown[];
-  typeDefinitions: unknown[];
-  textes: unknown[];
+  tables: Record<string, unknown[]>;
 }
 
+/** Ancien format (avant la table `journalMonde`) : les tables étaient des clés à la racine. */
+type ExportDataAncienFormat = Record<string, unknown>;
+
+export interface ResultatImport {
+  /** Tables présentes dans le fichier mais inconnues de la base actuelle : ignorées sans planter. */
+  tablesInconnues: string[];
+  /** Nombre d'enregistrements restaurés par table connue. */
+  comptesParTable: Record<string, number>;
+}
+
+/** Parcourt dynamiquement `db.tables` : toute table future (nouvelle migration) est incluse
+ * automatiquement, sans liste à maintenir à la main. */
 export async function exporterTout(): Promise<ExportData> {
-  const [
-    entites,
-    scenes,
-    arcs,
-    statDefinitions,
-    etatDefinitions,
-    etatAppliques,
-    relations,
-    calendriers,
-    ambiances,
-    modelesRoue,
-    rouesNommees,
-    pointsDeSync,
-    univers,
-    avertissementsIgnores,
-    sectionDefinitions,
-    typeDefinitions,
-    textes,
-  ] = await Promise.all([
-    db.entites.toArray(),
-    db.scenes.toArray(),
-    db.arcs.toArray(),
-    db.statDefinitions.toArray(),
-    db.etatDefinitions.toArray(),
-    db.etatAppliques.toArray(),
-    db.relations.toArray(),
-    db.calendriers.toArray(),
-    db.ambiances.toArray(),
-    db.modelesRoue.toArray(),
-    db.rouesNommees.toArray(),
-    db.pointsDeSync.toArray(),
-    db.univers.toArray(),
-    db.avertissementsIgnores.toArray(),
-    db.sectionDefinitions.toArray(),
-    db.typeDefinitions.toArray(),
-    db.textes.toArray(),
-  ]);
+  const tables = tablesExportables();
+  const contenus = await Promise.all(tables.map((t) => t.toArray()));
+  const donnees: Record<string, unknown[]> = {};
+  tables.forEach((t, i) => {
+    donnees[t.name] = contenus[i];
+  });
 
   return {
     schemaVersion: SCHEMA_VERSION,
     exporteLe: new Date().toISOString(),
-    entites,
-    scenes,
-    arcs,
-    statDefinitions,
-    etatDefinitions,
-    etatAppliques,
-    relations,
-    calendriers,
-    ambiances,
-    modelesRoue,
-    rouesNommees,
-    pointsDeSync,
-    univers,
-    avertissementsIgnores,
-    sectionDefinitions,
-    typeDefinitions,
-    textes,
+    tables: donnees,
   };
 }
 
@@ -98,71 +54,39 @@ export async function telechargerExport(): Promise<void> {
   await db.univers.update("univers", { dernierExportLe: new Date().toISOString() });
 }
 
-/** Remplace intégralement les données locales par celles importées. */
-export async function importerTout(data: ExportData): Promise<void> {
-  if (typeof data.schemaVersion !== "number") {
+/** Remplace intégralement les données locales par celles importées, table par table.
+ * Accepte le nouveau format (`{ tables: {...} }`) et l'ancien (clés de table à la racine),
+ * pour que les fichiers déjà exportés par l'utilisateur restent importables. */
+export async function importerTout(data: ExportData | ExportDataAncienFormat): Promise<ResultatImport> {
+  if (typeof (data as ExportData).schemaVersion !== "number") {
     throw new Error("Fichier invalide : schema_version manquant.");
   }
-  await db.transaction(
-    "rw",
-    [
-      db.entites,
-      db.scenes,
-      db.arcs,
-      db.statDefinitions,
-      db.etatDefinitions,
-      db.etatAppliques,
-      db.relations,
-      db.calendriers,
-      db.ambiances,
-      db.modelesRoue,
-      db.rouesNommees,
-      db.pointsDeSync,
-      db.univers,
-      db.avertissementsIgnores,
-      db.sectionDefinitions,
-      db.typeDefinitions,
-      db.textes,
-    ],
-    async () => {
-      await Promise.all([
-        db.entites.clear(),
-        db.scenes.clear(),
-        db.arcs.clear(),
-        db.statDefinitions.clear(),
-        db.etatDefinitions.clear(),
-        db.etatAppliques.clear(),
-        db.relations.clear(),
-        db.calendriers.clear(),
-        db.ambiances.clear(),
-        db.modelesRoue.clear(),
-        db.rouesNommees.clear(),
-        db.pointsDeSync.clear(),
-        db.univers.clear(),
-        db.avertissementsIgnores.clear(),
-        db.sectionDefinitions.clear(),
-        db.typeDefinitions.clear(),
-        db.textes.clear(),
-      ]);
-      await Promise.all([
-        db.entites.bulkAdd(data.entites as never[]),
-        db.scenes.bulkAdd(data.scenes as never[]),
-        db.arcs.bulkAdd(data.arcs as never[]),
-        db.statDefinitions.bulkAdd(data.statDefinitions as never[]),
-        db.etatDefinitions.bulkAdd(data.etatDefinitions as never[]),
-        db.etatAppliques.bulkAdd(data.etatAppliques as never[]),
-        db.relations.bulkAdd(data.relations as never[]),
-        db.calendriers.bulkAdd(data.calendriers as never[]),
-        db.ambiances.bulkAdd(data.ambiances as never[]),
-        db.modelesRoue.bulkAdd(data.modelesRoue as never[]),
-        db.rouesNommees.bulkAdd(data.rouesNommees as never[]),
-        db.pointsDeSync.bulkAdd(data.pointsDeSync as never[]),
-        db.univers.bulkAdd(data.univers as never[]),
-        db.avertissementsIgnores.bulkAdd(data.avertissementsIgnores as never[]),
-        db.sectionDefinitions.bulkAdd((data.sectionDefinitions ?? []) as never[]),
-        db.typeDefinitions.bulkAdd((data.typeDefinitions ?? []) as never[]),
-        db.textes.bulkAdd((data.textes ?? []) as never[]),
-      ]);
-    },
+
+  const donneesParTable: Record<string, unknown[]> =
+    "tables" in data && data.tables && typeof data.tables === "object"
+      ? (data.tables as Record<string, unknown[]>)
+      : (Object.fromEntries(
+          Object.entries(data as ExportDataAncienFormat).filter(([, valeur]) => Array.isArray(valeur)),
+        ) as Record<string, unknown[]>);
+
+  const tables = tablesExportables();
+  const nomsConnus = new Set(tables.map((t) => t.name));
+  const tablesInconnues = Object.keys(donneesParTable).filter(
+    (nom) => !nomsConnus.has(nom) && !TABLES_EXCLUES.has(nom),
   );
+
+  const comptesParTable: Record<string, number> = {};
+
+  await db.transaction("rw", tables, async () => {
+    for (const table of tables) {
+      const lignes = donneesParTable[table.name];
+      await table.clear();
+      if (Array.isArray(lignes) && lignes.length > 0) {
+        await table.bulkAdd(lignes as never[]);
+      }
+      comptesParTable[table.name] = Array.isArray(lignes) ? lignes.length : 0;
+    }
+  });
+
+  return { tablesInconnues, comptesParTable };
 }
