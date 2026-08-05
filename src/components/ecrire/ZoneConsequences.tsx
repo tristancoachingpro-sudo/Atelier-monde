@@ -6,6 +6,7 @@ import type { Presence } from "@/types/scenes";
 import type { DateJeu } from "@/types/temps";
 import { genId, maintenant } from "@/lib/id";
 import { controlerApplicationRetroactive } from "@/lib/controles";
+import { normaliser } from "@/lib/normaliser";
 import type { Refus } from "@/types/refus";
 
 interface Props {
@@ -20,6 +21,7 @@ interface Props {
 export default function ZoneConsequences({ sceneId, segmentOrdre, lieuId, date, presences, onRefus }: Props) {
   const [etatDefId, setEtatDefId] = useState("");
   const [cibleId, setCibleId] = useState("");
+  const [rechercheCible, setRechercheCible] = useState("");
 
   const defs = useLiveQuery(() => db.etatDefinitions.filter((d) => !d.archive).toArray(), []) ?? [];
   const appliques = useLiveQuery(
@@ -34,6 +36,8 @@ export default function ZoneConsequences({ sceneId, segmentOrdre, lieuId, date, 
     ...(entitesSegment?.filter((e): e is NonNullable<typeof e> => !!e) ?? []),
     ...(lieuId ? [{ id: lieuId, nom: "(ce lieu)" }] : []),
   ];
+  const qCible = normaliser(rechercheCible);
+  const ciblesFiltrees = qCible ? ciblesPossibles.filter((c) => normaliser(c.nom).includes(qCible)) : ciblesPossibles;
 
   async function ajouter() {
     if (!etatDefId || !cibleId || !date) return;
@@ -59,6 +63,7 @@ export default function ZoneConsequences({ sceneId, segmentOrdre, lieuId, date, 
     });
     setEtatDefId("");
     setCibleId("");
+    setRechercheCible("");
   }
 
   async function supprimer(id: string) {
@@ -97,14 +102,39 @@ export default function ZoneConsequences({ sceneId, segmentOrdre, lieuId, date, 
             </option>
           ))}
         </select>
-        <select aria-label="Cible" className="champ" style={{ flex: 1, minWidth: 120 }} value={cibleId} onChange={(e) => setCibleId(e.target.value)}>
-          <option value="">Cible…</option>
-          {ciblesPossibles.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.nom}
-            </option>
-          ))}
-        </select>
+        <div style={{ flex: 1, minWidth: 120, position: "relative" }}>
+          <input
+            aria-label="Cible"
+            className="champ"
+            placeholder="Cible…"
+            value={rechercheCible}
+            onChange={(e) => {
+              setRechercheCible(e.target.value);
+              setCibleId("");
+            }}
+          />
+          {rechercheCible && !cibleId && (
+            <div
+              className="liste-simple carte-ui"
+              style={{ maxHeight: 140, overflowY: "auto", marginTop: 4, position: "absolute", zIndex: 5, width: "100%" }}
+            >
+              {ciblesFiltrees.map((c) => (
+                <div
+                  key={c.id}
+                  className="arbre-noeud"
+                  style={{ cursor: "pointer" }}
+                  onClick={() => {
+                    setCibleId(c.id);
+                    setRechercheCible(c.nom);
+                  }}
+                >
+                  {c.nom}
+                </div>
+              ))}
+              {ciblesFiltrees.length === 0 && <div className="texte-att">Aucune cible.</div>}
+            </div>
+          )}
+        </div>
         <button className="bouton" onClick={ajouter} disabled={!etatDefId || !cibleId || !date}>
           Ajouter
         </button>

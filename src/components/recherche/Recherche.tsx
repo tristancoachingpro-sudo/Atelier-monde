@@ -6,6 +6,7 @@ import type { TypeEntite } from "@/types/entites";
 import EntiteCliquable from "@/components/entite/EntiteCliquable";
 import { useTypesEntite } from "@/hooks/useTypesEntite";
 import { ID_MONDE } from "@/lib/monde";
+import { normaliser } from "@/lib/normaliser";
 
 
 export default function Recherche() {
@@ -18,25 +19,25 @@ export default function Recherche() {
   const scenes = useLiveQuery(() => db.scenes.filter((s) => !s.archive).toArray(), []) ?? [];
   const textes = useLiveQuery(() => db.textes.filter((t) => !t.archive).toArray(), []) ?? [];
 
-  const ql = q.trim().toLowerCase();
+  const ql = normaliser(q);
   const entitesTrouvees = ql
     ? entites.filter(
         (e) =>
           (!filtre || e.type === filtre) &&
-          (e.nom.toLowerCase().includes(ql) || e.alias.some((a) => a.toLowerCase().includes(ql))),
+          (normaliser(e.nom).includes(ql) || e.alias.some((a) => normaliser(a).includes(ql))),
       )
     : [];
   const scenesTrouvees = ql
     ? scenes.filter(
         (s) =>
-          s.titre.toLowerCase().includes(ql) || s.segments.some((seg) => seg.texte.toLowerCase().includes(ql)),
+          normaliser(s.titre).includes(ql) || s.segments.some((seg) => normaliser(seg.texte).includes(ql)),
       )
     : [];
   const textesTrouves = ql
     ? textes.filter(
         (t) =>
-          t.titre.toLowerCase().includes(ql) ||
-          t.chapitres.some((c) => c.texte.toLowerCase().includes(ql) || c.titre.toLowerCase().includes(ql)),
+          normaliser(t.titre).includes(ql) ||
+          t.chapitres.some((c) => normaliser(c.texte).includes(ql) || normaliser(c.titre).includes(ql)),
       )
     : [];
 

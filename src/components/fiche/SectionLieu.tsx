@@ -9,16 +9,18 @@ import { habitantsActuels } from "@/lib/position";
 import { genId, maintenant } from "@/lib/id";
 import { calendrierParDefaut } from "@/types/calendrier";
 import { ID_MONDE } from "@/lib/monde";
+import SelecteurEntite from "@/components/entite/SelecteurEntite";
 
 export default function SectionLieu({ entite }: { entite: Entite }) {
   const navigate = useNavigate();
   const [enfants, setEnfants] = useState<Entite[]>([]);
   const [habitants, setHabitants] = useState<Entite[]>([]);
   const [descendants, setDescendants] = useState<string[]>([]);
+  const [changerParentOuvert, setChangerParentOuvert] = useState(false);
   const calendrier = useLiveQuery(() => db.calendriers.where("planeteId").equals(entite.id).first(), [entite.id]);
-  const tousLieux = useLiveQuery(
-    () => db.entites.filter((e) => e.type === "lieu" && !e.archive).toArray(),
-    [],
+  const parentActuel = useLiveQuery(
+    () => (entite.parentId ? db.entites.get(entite.parentId) : undefined),
+    [entite.parentId],
   );
 
   useEffect(() => {
@@ -40,12 +42,8 @@ export default function SectionLieu({ entite }: { entite: Entite }) {
 
   async function changerParent(parentId: string) {
     await db.entites.update(entite.id, { parentId: parentId || undefined, modifieLe: maintenant() });
+    setChangerParentOuvert(false);
   }
-
-  /** parents possibles : tout lieu sauf soi-même et sa propre descendance, sinon on crée un cycle */
-  const parentsPossibles = (tousLieux ?? []).filter(
-    (l) => l.id !== entite.id && !descendants.includes(l.id),
-  );
 
   const estMonde = entite.id === ID_MONDE;
 
@@ -75,23 +73,35 @@ export default function SectionLieu({ entite }: { entite: Entite }) {
           <div className="texte-att" style={{ marginBottom: 4 }}>
             Contenu dans
           </div>
-          <select
-            aria-label="Parent"
-            className="champ"
-            value={entite.parentId ?? ""}
-            onChange={(e) => changerParent(e.target.value)}
-          >
-            <option value="">— Aucun (à la racine) —</option>
-            {parentsPossibles.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.nom} ({l.niveau ?? "lieu"})
-              </option>
-            ))}
-          </select>
+          <div className="ligne-entre" style={{ marginBottom: 4 }}>
+            <span>{parentActuel?.nom ?? "— Aucun (à la racine) —"}</span>
+            <button className="bouton" onClick={() => setChangerParentOuvert(true)}>
+              Changer
+            </button>
+          </div>
           <div className="texte-att" style={{ marginTop: 6, fontSize: "0.8rem" }}>
             C'est ce qui construit l'arbre : un lieu rattaché à un autre n'apparaît sur la carte qu'une
             fois qu'on est entré dans celui-ci. Sans parent choisi, un lieu se rattache à Eirval.
           </div>
+
+          {changerParentOuvert && (
+            <>
+              <div className="tiroir-fond" onClick={() => setChangerParentOuvert(false)} />
+              <div className="feuille-basse">
+                <div className="titre-h2" style={{ marginBottom: 8 }}>Contenu dans</div>
+                <button className="bouton" style={{ marginBottom: 8 }} onClick={() => changerParent("")}>
+                  — Aucun (à la racine) —
+                </button>
+                <SelecteurEntite
+                  valeur={entite.parentId}
+                  onChoisir={changerParent}
+                  typesAutorises={["lieu"]}
+                  exclureIds={[entite.id, ...descendants]}
+                  onAnnuler={() => setChangerParentOuvert(false)}
+                />
+              </div>
+            </>
+          )}
         </div>
       )}
 

@@ -1,4 +1,5 @@
 import { db } from "@/db/db";
+import { normaliser } from "@/lib/normaliser";
 
 export interface LienResolu {
   nom: string;
@@ -30,17 +31,17 @@ export async function resoudreLiens(noms: string[]): Promise<LienResolu[]> {
   ]);
 
   return noms.map((nom) => {
-    const cle = nom.toLowerCase();
+    const cle = normaliser(nom);
 
     const entite = entites.find(
-      (e) => e.nom.toLowerCase() === cle || e.alias.some((a) => a.toLowerCase() === cle),
+      (e) => normaliser(e.nom) === cle || e.alias.some((a) => normaliser(a) === cle),
     );
     if (entite) return { nom, cible: "entite" as const, id: entite.id, detail: entite.type };
 
-    const scene = scenes.find((s) => s.titre.toLowerCase() === cle);
+    const scene = scenes.find((s) => normaliser(s.titre) === cle);
     if (scene) return { nom, cible: "scene" as const, id: scene.id, detail: "scène" };
 
-    const texte = textes.find((t) => t.titre.toLowerCase() === cle);
+    const texte = textes.find((t) => normaliser(t.titre) === cle);
     if (texte) return { nom, cible: "texte" as const, id: texte.id, detail: texte.categorie.toLowerCase() };
 
     return { nom, cible: "introuvable" as const };

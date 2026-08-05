@@ -1,6 +1,7 @@
 import { autocompletion, type CompletionContext, type CompletionResult } from "@codemirror/autocomplete";
 import { db } from "@/db/db";
 import { estBrouillon } from "@/types/scenes";
+import { normaliser } from "@/lib/normaliser";
 
 export type CibleLien = "entite" | "scene" | "texte" | "creation";
 
@@ -31,7 +32,7 @@ export function creerExtensionLiens(ref: LiensRef) {
         const match = context.matchBefore(/\[\[([^[\]]*)$/);
         if (!match) return null;
         const saisie = match.text.replace(/^\[\[/, "");
-        const q = saisie.trim().toLowerCase();
+        const q = normaliser(saisie);
 
         const appliquer =
           (nom: string, id: string | null, cible: CibleLien) =>
@@ -48,7 +49,7 @@ export function creerExtensionLiens(ref: LiensRef) {
 
         const entites = await db.entites.filter((e) => !e.archive).toArray();
         for (const e of entites) {
-          if (q && !e.nom.toLowerCase().includes(q) && !e.alias.some((a) => a.toLowerCase().includes(q))) continue;
+          if (q && !normaliser(e.nom).includes(q) && !e.alias.some((a) => normaliser(a).includes(q))) continue;
           options.push({
             label: e.nom,
             detail: e.type,
@@ -60,7 +61,7 @@ export function creerExtensionLiens(ref: LiensRef) {
         const scenes = await db.scenes.filter((s) => !s.archive).toArray();
         for (const s of scenes) {
           if (s.id === ref.sceneCouranteId) continue;
-          if (q && !s.titre.toLowerCase().includes(q)) continue;
+          if (q && !normaliser(s.titre).includes(q)) continue;
           options.push({
             label: s.titre || "Scène sans titre",
             detail: estBrouillon(s) ? "scène · brouillon" : "scène",
@@ -72,7 +73,7 @@ export function creerExtensionLiens(ref: LiensRef) {
         const textes = await db.textes.filter((t) => !t.archive).toArray();
         for (const t of textes) {
           if (t.id === ref.texteCourantId) continue;
-          if (q && !t.titre.toLowerCase().includes(q)) continue;
+          if (q && !normaliser(t.titre).includes(q)) continue;
           options.push({
             label: t.titre,
             detail: t.categorie.toLowerCase(),

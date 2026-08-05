@@ -5,6 +5,7 @@ import { ArrowRight, ArrowLeft, ArrowLeftRight, Plus } from "lucide-react";
 import { db } from "@/db/db";
 import { genId, maintenant } from "@/lib/id";
 import { useAppuiLong } from "@/hooks/useAppuiLong";
+import SelecteurEntite from "@/components/entite/SelecteurEntite";
 import type { Relation, Orientation } from "@/types/relations";
 import type { Entite } from "@/types/entites";
 
@@ -135,7 +136,6 @@ export default function RelationsSection({ entiteId }: { entiteId: string }) {
   const [cibleId, setCibleId] = useState("");
   const [type, setType] = useState("");
   const [orientation, setOrientation] = useState<Orientation>("bi");
-  const toutesEntites = useLiveQuery(() => db.entites.filter((e) => !e.archive && e.id !== entiteId).toArray(), [entiteId]) ?? [];
 
   async function ajouter() {
     if (!cibleId || !type.trim()) return;
@@ -164,14 +164,9 @@ export default function RelationsSection({ entiteId }: { entiteId: string }) {
 
       {ajout && (
         <div style={{ marginBottom: 12 }}>
-          <select className="champ" style={{ marginBottom: 6 }} value={cibleId} onChange={(e) => setCibleId(e.target.value)}>
-            <option value="">Choisir une entité…</option>
-            {toutesEntites.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.nom}
-              </option>
-            ))}
-          </select>
+          <div className="champ" style={{ marginBottom: 6, padding: 8 }}>
+            <SelecteurEntite valeur={cibleId} onChoisir={setCibleId} exclureIds={[entiteId]} />
+          </div>
           <input
             className="champ"
             placeholder="Type (allié, rival, famille…)"

@@ -1,22 +1,23 @@
 import { db } from "@/db/db";
 import type { Entite, TypeEntite } from "@/types/entites";
 import { creerEntite } from "@/lib/entites";
+import { normaliser } from "@/lib/normaliser";
 
-/** Recherche par nom exact ou alias, insensible à la casse. */
+/** Recherche par nom exact ou alias, insensible aux accents et à la casse. */
 export async function trouverEntiteParNom(nom: string): Promise<Entite | undefined> {
-  const cible = nom.trim().toLowerCase();
+  const cible = normaliser(nom);
   const toutes = await db.entites.filter((e) => !e.archive).toArray();
   return toutes.find(
-    (e) => e.nom.toLowerCase() === cible || e.alias.some((a) => a.toLowerCase() === cible),
+    (e) => normaliser(e.nom) === cible || e.alias.some((a) => normaliser(a) === cible),
   );
 }
 
 export async function suggestionsAutocomplete(saisie: string, limite = 8): Promise<Entite[]> {
-  const q = saisie.trim().toLowerCase();
+  const q = normaliser(saisie);
   if (!q) return [];
   const toutes = await db.entites.filter((e) => !e.archive).toArray();
   return toutes
-    .filter((e) => e.nom.toLowerCase().includes(q) || e.alias.some((a) => a.toLowerCase().includes(q)))
+    .filter((e) => normaliser(e.nom).includes(q) || e.alias.some((a) => normaliser(a).includes(q)))
     .sort((a, b) => a.nom.localeCompare(b.nom))
     .slice(0, limite);
 }

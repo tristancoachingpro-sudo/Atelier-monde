@@ -4,6 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/db";
 import { estBrouillon } from "@/types/scenes";
 import { maintenantHorloge, formaterDate } from "@/lib/calendrier";
+import SelecteurEntite from "@/components/entite/SelecteurEntite";
 
 interface EvenementFrise {
   sceneId: string;
@@ -24,11 +25,15 @@ export default function Chronologie() {
   const [planeteId, setPlaneteId] = useState<string>("");
   const [zoom, setZoom] = useState(1);
   const [filtrePersonnage, setFiltrePersonnage] = useState("");
+  const [filtrePersonnageOuvert, setFiltrePersonnageOuvert] = useState(false);
   const [filtreArc, setFiltreArc] = useState("");
   const [maintenant, setMaintenant] = useState<string | undefined>();
   const cal = useLiveQuery(() => (planeteId ? db.calendriers.where("planeteId").equals(planeteId).first() : undefined), [planeteId]);
   const scenes = useLiveQuery(() => db.scenes.filter((s) => !s.archive && !estBrouillon(s)).toArray(), []) ?? [];
-  const personnages = useLiveQuery(() => db.entites.filter((e) => e.type === "personnage" && !e.archive).toArray(), []) ?? [];
+  const personnageFiltre = useLiveQuery(
+    () => (filtrePersonnage ? db.entites.get(filtrePersonnage) : undefined),
+    [filtrePersonnage],
+  );
   const arcs = useLiveQuery(() => db.arcs.filter((a) => !a.archive).toArray(), []) ?? [];
   const conteneurRef = useRef<HTMLDivElement>(null);
   const pinchRef = useRef<{ distance: number; zoom: number } | null>(null);
@@ -110,14 +115,9 @@ export default function Chronologie() {
       )}
 
       <div className="grille-2" style={{ marginBottom: 8 }}>
-        <select className="champ" value={filtrePersonnage} onChange={(e) => setFiltrePersonnage(e.target.value)}>
-          <option value="">Tous personnages</option>
-          {personnages.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.nom}
-            </option>
-          ))}
-        </select>
+        <button className="bouton" onClick={() => setFiltrePersonnageOuvert(true)}>
+          {personnageFiltre?.nom ?? "Tous personnages"}
+        </button>
         <select className="champ" value={filtreArc} onChange={(e) => setFiltreArc(e.target.value)}>
           <option value="">Tous arcs</option>
           {arcs.map((a) => (
@@ -127,6 +127,25 @@ export default function Chronologie() {
           ))}
         </select>
       </div>
+
+      {filtrePersonnageOuvert && (
+        <>
+          <div className="tiroir-fond" onClick={() => setFiltrePersonnageOuvert(false)} />
+          <div className="feuille-basse">
+            <div className="titre-h2" style={{ marginBottom: 8 }}>Filtrer par personnage</div>
+            <button className="bouton" style={{ marginBottom: 8 }} onClick={() => { setFiltrePersonnage(""); setFiltrePersonnageOuvert(false); }}>
+              Tous personnages
+            </button>
+            <SelecteurEntite
+              valeur={filtrePersonnage}
+              onChoisir={(id) => { setFiltrePersonnage(id); setFiltrePersonnageOuvert(false); }}
+              typesAutorises={["personnage"]}
+              autoriserCreation={false}
+              onAnnuler={() => setFiltrePersonnageOuvert(false)}
+            />
+          </div>
+        </>
+      )}
 
       {maintenant && <div className="texte-att" style={{ marginBottom: 8 }}>Maintenant : {maintenant}</div>}
 
