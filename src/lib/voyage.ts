@@ -1,7 +1,7 @@
 import { db } from "@/db/db";
 import type { Avertissement } from "@/types/avertissements";
 import { valeurEffective } from "@/types/stats";
-import { remonterJusquaPlanete } from "@/lib/calendrier";
+import { remonterJusquaRacine } from "@/lib/calendrier";
 import { comparerDates } from "@/types/temps";
 import type { DateJeu } from "@/types/temps";
 
@@ -16,8 +16,8 @@ export async function avertissementVoyage(
   lieuArriveeId: string,
   dateArrivee: DateJeu,
 ): Promise<Avertissement | null> {
-  const planeteDepart = await remonterJusquaPlanete(lieuDepartId);
-  const planeteArrivee = await remonterJusquaPlanete(lieuArriveeId);
+  const planeteDepart = await remonterJusquaRacine(lieuDepartId);
+  const planeteArrivee = await remonterJusquaRacine(lieuArriveeId);
   if (!planeteDepart || !planeteArrivee || planeteDepart === planeteArrivee) return null;
 
   const depart = await db.entites.get(planeteDepart);

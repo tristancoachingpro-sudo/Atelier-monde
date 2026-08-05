@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import { ArrowUp } from "lucide-react";
 import { db } from "@/db/db";
 import { habitantsActuels } from "@/lib/position";
 import { NIVEAUX_LIEU, type Entite, type NiveauLieu } from "@/types/entites";
@@ -8,18 +9,12 @@ import MenuEntite from "@/components/entite/MenuEntite";
 import { useAppuiLong } from "@/hooks/useAppuiLong";
 
 const COULEUR_NIVEAU: Record<string, string> = {
-  galaxie: "#c96a8f",
-  systeme: "#c9a86a",
-  planete: "#6a8fc9",
   region: "#6ac98f",
   ville: "#c9c96a",
   lieu: "#8f6ac9",
 };
 
 const LABEL_NIVEAU: Record<string, string> = {
-  galaxie: "Galaxie",
-  systeme: "Système",
-  planete: "Planète",
   region: "Région",
   ville: "Ville",
   lieu: "Lieu",
@@ -42,7 +37,7 @@ export default function Carte() {
   const navigate = useNavigate();
   const lieux = useLiveQuery(() => db.entites.filter((e) => e.type === "lieu" && !e.archive).toArray(), []) ?? [];
 
-  /** nœud dans lequel on se trouve ; undefined = racine de l'univers */
+  /** nœud dans lequel on se trouve ; undefined = racine d'Eirval */
   const [courantId, setCourantId] = useState<string | undefined>(undefined);
   const [habitantsParLieu, setHabitantsParLieu] = useState<Record<string, number>>({});
   const [menuPour, setMenuPour] = useState<Entite | null>(null);
@@ -131,7 +126,7 @@ export default function Carte() {
           style={!courantId ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined}
           onClick={() => setCourantId(undefined)}
         >
-          Univers
+          Eirval
         </button>
         {chemin.map((n) => (
           <span key={n.id} style={{ display: "flex", alignItems: "center", gap: 4 }}>
@@ -160,7 +155,8 @@ export default function Carte() {
               className="bouton"
               onClick={() => setCourantId(courant.parentId && parId.has(courant.parentId) ? courant.parentId : undefined)}
             >
-              ↑ Remonter
+              <ArrowUp size={14} strokeWidth={1.75} />
+              Remonter
             </button>
             <button className="bouton" onClick={() => navigate(`/fiche/${courant.id}`)}>
               Fiche

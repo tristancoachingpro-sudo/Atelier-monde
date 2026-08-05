@@ -7,9 +7,9 @@ import type { SectionPerso } from "./sections";
  * l'utilisateur peut créer les siens (Religion, Créature…). */
 export type TypeEntite = string;
 
-export type NiveauLieu = "galaxie" | "systeme" | "planete" | "region" | "ville" | "lieu";
+export type NiveauLieu = "region" | "ville" | "lieu";
 
-export const NIVEAUX_LIEU: NiveauLieu[] = ["galaxie", "systeme", "planete", "region", "ville", "lieu"];
+export const NIVEAUX_LIEU: NiveauLieu[] = ["region", "ville", "lieu"];
 
 export interface ModificateurStat {
   statId: string;

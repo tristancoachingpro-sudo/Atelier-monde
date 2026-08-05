@@ -1,6 +1,6 @@
 import { db } from "@/db/db";
 import { genId, maintenant } from "@/lib/id";
-import { remonterJusquaPlanete } from "@/lib/calendrier";
+import { remonterJusquaRacine } from "@/lib/calendrier";
 import { timelinePresences } from "@/lib/position";
 import type { PointDeSync } from "@/types/sync";
 
@@ -20,8 +20,8 @@ export async function recalculerPointsDeSync(): Promise<void> {
     for (let i = 0; i < evts.length - 1; i++) {
       const a = evts[i];
       const b = evts[i + 1];
-      const planeteA = await remonterJusquaPlanete(a.lieuId);
-      const planeteB = await remonterJusquaPlanete(b.lieuId);
+      const planeteA = await remonterJusquaRacine(a.lieuId);
+      const planeteB = await remonterJusquaRacine(b.lieuId);
       if (!planeteA || !planeteB || planeteA === planeteB) continue;
       nouveaux.push({
         id: genId(),
