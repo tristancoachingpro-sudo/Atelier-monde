@@ -70,6 +70,7 @@ export default function App() {
       await assurerSectionsInitiales();
       await assurerEntiteMonde();
       await snapshotQuotidienSiNecessaire();
+      navigator.storage?.persist?.().catch(() => {});
       setPret(true);
     })();
   }, []);

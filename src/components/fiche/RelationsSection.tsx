@@ -4,7 +4,123 @@ import { useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowLeft, ArrowLeftRight, Plus } from "lucide-react";
 import { db } from "@/db/db";
 import { genId, maintenant } from "@/lib/id";
-import type { Orientation } from "@/types/relations";
+import { useAppuiLong } from "@/hooks/useAppuiLong";
+import type { Relation, Orientation } from "@/types/relations";
+import type { Entite } from "@/types/entites";
+
+interface PastilleProps {
+  relation: Relation;
+  entiteId: string;
+  autre: Entite | undefined;
+  onNaviguer: () => void;
+}
+
+function RelationPastille({ relation, entiteId, autre, onNaviguer }: PastilleProps) {
+  const [menuOuvert, setMenuOuvert] = useState(false);
+  const [mode, setMode] = useState<"menu" | "modifier">("menu");
+  const [type, setType] = useState(relation.type);
+  const [orientation, setOrientation] = useState<Orientation>(relation.orientation);
+  const [note, setNote] = useState(relation.note ?? "");
+  const appuiLong = useAppuiLong(() => {
+    setMenuOuvert(true);
+    setMode("menu");
+  });
+
+  const IconeFleche =
+    relation.orientation === "uni" ? (relation.sourceId === entiteId ? ArrowRight : ArrowLeft) : ArrowLeftRight;
+
+  async function enregistrer() {
+    if (!type.trim()) return;
+    await db.relations.update(relation.id, {
+      type: type.trim(),
+      orientation,
+      note: note.trim() || undefined,
+    });
+    setMenuOuvert(false);
+  }
+
+  async function supprimer() {
+    await db.relations.delete(relation.id);
+    setMenuOuvert(false);
+  }
+
+  return (
+    <div>
+      <div
+        className="pastille"
+        style={{ cursor: "pointer" }}
+        onClick={() => {
+          if (appuiLong.aDeclenche()) return;
+          onNaviguer();
+        }}
+        {...appuiLong.handlers}
+      >
+        {relation.type} <IconeFleche size={12} strokeWidth={1.75} /> {autre?.nom ?? "…"}
+      </div>
+      {relation.note && <div className="texte-att" style={{ marginTop: 2, marginLeft: 4 }}>{relation.note}</div>}
+
+      {menuOuvert && (
+        <>
+          <div className="tiroir-fond" onClick={() => setMenuOuvert(false)} />
+          <div className="feuille-basse">
+            {mode === "menu" && (
+              <div className="liste-simple">
+                <div style={{ marginBottom: 8 }}>
+                  {relation.type} <IconeFleche size={12} strokeWidth={1.75} /> {autre?.nom ?? "…"}
+                </div>
+                <button className="bouton" onClick={() => setMode("modifier")}>
+                  Modifier
+                </button>
+                <button className="bouton" style={{ color: "var(--rouge)" }} onClick={supprimer}>
+                  Supprimer
+                </button>
+                <button className="bouton" onClick={() => setMenuOuvert(false)}>
+                  Fermer
+                </button>
+              </div>
+            )}
+            {mode === "modifier" && (
+              <div>
+                <input
+                  className="champ"
+                  placeholder="Type (allié, rival, famille…)"
+                  value={type}
+                  onChange={(e) => setType(e.target.value)}
+                  style={{ marginBottom: 6 }}
+                />
+                <select
+                  className="champ"
+                  value={orientation}
+                  onChange={(e) => setOrientation(e.target.value as Orientation)}
+                  style={{ marginBottom: 6 }}
+                >
+                  <option value="bi">Bidirectionnelle</option>
+                  <option value="uni">Unidirectionnelle</option>
+                </select>
+                <textarea
+                  className="champ"
+                  placeholder="Note (optionnelle)"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  rows={2}
+                  style={{ marginBottom: 6 }}
+                />
+                <div className="ligne-entre">
+                  <button className="bouton" onClick={() => setMode("menu")}>
+                    Retour
+                  </button>
+                  <button className="bouton bouton-accent" onClick={enregistrer} disabled={!type.trim()}>
+                    Enregistrer
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
 export default function RelationsSection({ entiteId }: { entiteId: string }) {
   const navigate = useNavigate();
@@ -78,11 +194,14 @@ export default function RelationsSection({ entiteId }: { entiteId: string }) {
         {relations.map((r) => {
           const autreId = r.sourceId === entiteId ? r.cibleId : r.sourceId;
           const autre = autres?.find((a) => a?.id === autreId);
-          const IconeFleche = r.orientation === "uni" ? (r.sourceId === entiteId ? ArrowRight : ArrowLeft) : ArrowLeftRight;
           return (
-            <div key={r.id} className="pastille" style={{ cursor: "pointer" }} onClick={() => navigate(`/fiche/${autreId}`)}>
-              {r.type} <IconeFleche size={12} strokeWidth={1.75} /> {autre?.nom ?? "…"}
-            </div>
+            <RelationPastille
+              key={r.id}
+              relation={r}
+              entiteId={entiteId}
+              autre={autre}
+              onNaviguer={() => navigate(`/fiche/${autreId}`)}
+            />
           );
         })}
       </div>

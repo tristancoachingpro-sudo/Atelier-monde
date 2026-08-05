@@ -1,9 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { X, FileText, Pencil, Shuffle, RotateCcw, Archive, Trash2 } from "lucide-react";
 import { db } from "@/db/db";
 import { maintenant } from "@/lib/id";
-import { archiverEntite, restaurerEntite, supprimerDefinitivement } from "@/lib/entites";
+import {
+  archiverEntite,
+  restaurerEntite,
+  supprimerDefinitivement,
+  calculerImpactSuppression,
+  type ImpactSuppression,
+} from "@/lib/entites";
 import type { Entite, TypeEntite } from "@/types/entites";
 import { useTypesEntite } from "@/hooks/useTypesEntite";
 
@@ -20,6 +26,18 @@ export default function MenuEntite({ entite, onFermer, onSupprimee }: Props) {
   const navigate = useNavigate();
   const [mode, setMode] = useState<"menu" | "renommer" | "type" | "supprimer">("menu");
   const [nom, setNom] = useState(entite.nom);
+  const [impact, setImpact] = useState<ImpactSuppression | null>(null);
+
+  useEffect(() => {
+    if (mode !== "supprimer") return;
+    let annule = false;
+    calculerImpactSuppression(entite.id).then((i) => {
+      if (!annule) setImpact(i);
+    });
+    return () => {
+      annule = true;
+    };
+  }, [mode, entite.id]);
 
   async function renommer() {
     const propre = nom.trim();
@@ -156,8 +174,26 @@ export default function MenuEntite({ entite, onFermer, onSupprimee }: Props) {
           <div>
             <div style={{ marginBottom: 12 }}>
               Supprimer <strong>{entite.nom}</strong> définitivement ? Cette action est irréversible.
-              Les scènes déjà écrites ne sont pas effacées, mais leurs liens vers cette entité seront
-              orphelins.
+              {!impact && " Calcul de l'impact…"}
+              {impact && (impact.relations || impact.etatAppliques || impact.segmentsTouches || impact.lieuxEnfants) ? (
+                <>
+                  {" "}Cela effacera aussi :{" "}
+                  {[
+                    impact.relations > 0 && `${impact.relations} relation${impact.relations > 1 ? "s" : ""}`,
+                    impact.etatAppliques > 0 &&
+                      `${impact.etatAppliques} état${impact.etatAppliques > 1 ? "s" : ""} appliqué${impact.etatAppliques > 1 ? "s" : ""}`,
+                    impact.segmentsTouches > 0 &&
+                      `sa présence dans ${impact.segmentsTouches} segment${impact.segmentsTouches > 1 ? "s" : ""} de ${impact.scenesDistinctes} scène${impact.scenesDistinctes > 1 ? "s" : ""}`,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                  {impact.lieuxEnfants > 0 &&
+                    ` ${impact.lieuxEnfants} lieu${impact.lieuxEnfants > 1 ? "x" : ""} enfant${impact.lieuxEnfants > 1 ? "s" : ""} sera rattaché${impact.lieuxEnfants > 1 ? "s" : ""} au lieu parent.`}
+                  .
+                </>
+              ) : (
+                impact && " Rien d'autre n'y est rattaché."
+              )}
             </div>
             <div className="ligne-entre">
               <button className="bouton" onClick={() => setMode("menu")}>
