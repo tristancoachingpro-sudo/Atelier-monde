@@ -20,7 +20,7 @@ function jourAbsolu(an: number, jour: number, heure: number | undefined, joursPa
 
 export default function Chronologie() {
   const navigate = useNavigate();
-  const planetes = useLiveQuery(() => db.entites.filter((e) => e.niveau === "planete" && !e.archive).toArray(), []) ?? [];
+  const racines = useLiveQuery(() => db.entites.filter((e) => e.type === "lieu" && !e.parentId && !e.archive).toArray(), []) ?? [];
   const [planeteId, setPlaneteId] = useState<string>("");
   const [zoom, setZoom] = useState(1);
   const [filtrePersonnage, setFiltrePersonnage] = useState("");
@@ -36,8 +36,8 @@ export default function Chronologie() {
   const scenesKey = scenes.map((s) => `${s.id}:${s.modifieLe}`).join(",");
 
   useEffect(() => {
-    if (!planeteId && planetes.length > 0) setPlaneteId(planetes[0].id);
-  }, [planetes.length, planeteId]);
+    if (!planeteId && racines.length > 0) setPlaneteId(racines[0].id);
+  }, [racines.length, planeteId]);
 
   useEffect(() => {
     if (!planeteId) return;
@@ -93,14 +93,21 @@ export default function Chronologie() {
     <div className="ecran conteneur">
       <h1 className="titre-h1">Chronologie</h1>
 
-      <select className="champ" value={planeteId} onChange={(e) => setPlaneteId(e.target.value)} style={{ marginBottom: 8 }}>
-        {planetes.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.nom}
-          </option>
-        ))}
-        {planetes.length === 0 && <option value="">Aucune planète avec horloge</option>}
-      </select>
+      {racines.length > 1 ? (
+        <select className="champ" value={planeteId} onChange={(e) => setPlaneteId(e.target.value)} style={{ marginBottom: 8 }}>
+          {racines.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.nom}
+            </option>
+          ))}
+        </select>
+      ) : (
+        racines.length === 0 && (
+          <div className="texte-att" style={{ marginBottom: 8 }}>
+            Aucun lieu avec horloge pour l'instant.
+          </div>
+        )
+      )}
 
       <div className="grille-2" style={{ marginBottom: 8 }}>
         <select className="champ" value={filtrePersonnage} onChange={(e) => setFiltrePersonnage(e.target.value)}>

@@ -4,43 +4,45 @@ import type { DateJeu } from "@/types/temps";
 import { comparerDates } from "@/types/temps";
 import type { Entite } from "@/types/entites";
 
-/** Calendrier effectif pour ancrer une scène sur une "planète" : celui déclaré,
- * ou le calendrier de la dernière horloge utilisée si la planète est une esquisse (§7.3). */
-export async function calendrierEffectifPourPlanete(planeteId: string): Promise<Calendrier | undefined> {
-  const cal = await db.calendriers.where("planeteId").equals(planeteId).first();
+/** Calendrier effectif pour ancrer une scène sur son lieu racine : celui déclaré,
+ * ou aucun si ce lieu racine n'a pas encore de calendrier. */
+export async function calendrierEffectifPourRacine(racineId: string): Promise<Calendrier | undefined> {
+  const cal = await db.calendriers.where("planeteId").equals(racineId).first();
   if (cal) return cal;
   return undefined;
 }
 
 export async function calendrierDeLieu(lieuId: string): Promise<Calendrier | undefined> {
-  const planeteId = await remonterJusquaPlanete(lieuId);
-  if (!planeteId) return undefined;
-  return calendrierEffectifPourPlanete(planeteId);
+  const racineId = await remonterJusquaRacine(lieuId);
+  if (!racineId) return undefined;
+  return calendrierEffectifPourRacine(racineId);
 }
 
-/** Remonte l'arbre spatial depuis un lieu jusqu'à trouver le nœud de niveau "planete". */
-export async function remonterJusquaPlanete(lieuId: string): Promise<string | undefined> {
+/** Remonte l'arbre spatial depuis un lieu jusqu'à sa racine (le lieu sans parent qui le contient
+ * en dernier ressort). Eirval étant un monde unique, tous les lieux partagent la même racine en
+ * pratique — mais rien n'empêche d'organiser plusieurs arbres spatiaux séparés si besoin. */
+export async function remonterJusquaRacine(lieuId: string): Promise<string | undefined> {
   let courant: Entite | undefined = await db.entites.get(lieuId);
+  if (!courant) return undefined;
   const vus = new Set<string>();
-  while (courant) {
-    if (vus.has(courant.id)) return undefined; // boucle défensive
+  while (courant.parentId && !vus.has(courant.id)) {
     vus.add(courant.id);
-    if (courant.niveau === "planete") return courant.id;
-    if (!courant.parentId) return undefined;
-    courant = await db.entites.get(courant.parentId);
+    const parent: Entite | undefined = await db.entites.get(courant.parentId);
+    if (!parent) break;
+    courant = parent;
   }
-  return undefined;
+  return courant.id;
 }
 
-/** Le Maintenant d'une horloge = date la plus avancée jamais écrite sur cette planète (brouillons exclus). */
-export async function maintenantHorloge(planeteId: string): Promise<DateJeu | undefined> {
+/** Le Maintenant d'une horloge = date la plus avancée jamais écrite sous ce lieu racine (brouillons exclus). */
+export async function maintenantHorloge(racineId: string): Promise<DateJeu | undefined> {
   const scenes = await db.scenes.filter((s) => !s.archive).toArray();
   let max: DateJeu | undefined;
   for (const scene of scenes) {
     for (const seg of scene.segments) {
       if (!seg.lieuId || !seg.date) continue;
-      const segPlanete = await remonterJusquaPlanete(seg.lieuId);
-      if (segPlanete !== planeteId) continue;
+      const segRacine = await remonterJusquaRacine(seg.lieuId);
+      if (segRacine !== racineId) continue;
       if (!max || comparerDates(seg.date, max) > 0) max = seg.date;
     }
   }

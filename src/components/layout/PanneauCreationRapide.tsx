@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCreationRapide } from "@/state/CreationRapideContext";
 import { creerEntite } from "@/lib/entites";
-import type { TypeEntite } from "@/types/entites";
+import type { TypeEntite, NiveauLieu } from "@/types/entites";
+import { NIVEAUX_LIEU } from "@/types/entites";
 import { useTypesEntite } from "@/hooks/useTypesEntite";
 
 
@@ -10,6 +11,7 @@ export default function PanneauCreationRapide() {
   const { labelDe, ids: TYPES } = useTypesEntite();
   const { ouverte, typeSuggere, fermerCreation } = useCreationRapide();
   const [type, setType] = useState<TypeEntite>(typeSuggere ?? "personnage");
+  const [niveau, setNiveau] = useState<NiveauLieu>("lieu");
   const [nom, setNom] = useState("");
   const navigate = useNavigate();
 
@@ -17,7 +19,7 @@ export default function PanneauCreationRapide() {
 
   async function creer() {
     if (!nom.trim()) return;
-    const entite = await creerEntite({ type, nom });
+    const entite = await creerEntite({ type, nom, niveau: type === "lieu" ? niveau : undefined });
     setNom("");
     fermerCreation();
     navigate(`/fiche/${entite.id}`);
@@ -40,6 +42,27 @@ export default function PanneauCreationRapide() {
             </button>
           ))}
         </div>
+
+        {type === "lieu" && (
+          <>
+            <div className="texte-att" style={{ marginBottom: 4 }}>
+              Niveau
+            </div>
+            <div className="grille-2" style={{ marginBottom: 16 }}>
+              {NIVEAUX_LIEU.map((n) => (
+                <button
+                  key={n}
+                  className="bouton"
+                  style={n === niveau ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined}
+                  onClick={() => setNiveau(n)}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
         <input
           className="champ"
           placeholder="Nom"

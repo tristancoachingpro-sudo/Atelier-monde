@@ -49,7 +49,7 @@ export default function SectionLieu({ entite }: { entite: Entite }) {
   return (
     <>
       <div className="carte-ui" style={{ marginBottom: 16 }}>
-        <div className="titre-h2">Place dans l'univers</div>
+        <div className="titre-h2">Position</div>
 
         <div className="texte-att" style={{ marginBottom: 4 }}>
           Niveau
@@ -77,7 +77,7 @@ export default function SectionLieu({ entite }: { entite: Entite }) {
           value={entite.parentId ?? ""}
           onChange={(e) => changerParent(e.target.value)}
         >
-          <option value="">— Racine de l'univers —</option>
+          <option value="">— Aucun (à la racine) —</option>
           {parentsPossibles.map((l) => (
             <option key={l.id} value={l.id}>
               {l.nom} ({l.niveau ?? "lieu"})
@@ -85,12 +85,12 @@ export default function SectionLieu({ entite }: { entite: Entite }) {
           ))}
         </select>
         <div className="texte-att" style={{ marginTop: 6, fontSize: "0.8rem" }}>
-          C'est ce qui construit l'arbre : une ville rattachée à une planète n'apparaît sur la carte
-          qu'une fois qu'on est entré dans cette planète.
+          C'est ce qui construit l'arbre : un lieu rattaché à un autre n'apparaît sur la carte qu'une
+          fois qu'on est entré dans celui-ci.
         </div>
       </div>
 
-      {entite.niveau === "planete" && (
+      {!entite.parentId && (
         <div className="carte-ui" style={{ marginBottom: 16 }}>
           <div className="titre-h2">Calendrier</div>
           {calendrier ? (

@@ -53,7 +53,7 @@ export default function TiroirGauche({ onFermer }: { onFermer: () => void }) {
           Recherche globale…
         </div>
 
-        <div className="titre-h2">Univers</div>
+        <div className="titre-h2">Eirval</div>
         <div className="liste-simple" style={{ marginBottom: 20 }}>
           {racines.length === 0 && <div className="texte-att">Aucun lieu créé encore.</div>}
           {racines.map((r) => (

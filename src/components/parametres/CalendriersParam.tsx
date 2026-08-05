@@ -5,23 +5,23 @@ import { maintenant } from "@/lib/id";
 
 export default function CalendriersParam() {
   const calendriers = useLiveQuery(() => db.calendriers.toArray(), []) ?? [];
-  const planetes = useLiveQuery(() => db.entites.filter((e) => e.niveau === "planete" && !e.archive).toArray(), []) ?? [];
+  const racines = useLiveQuery(() => db.entites.filter((e) => e.type === "lieu" && !e.parentId && !e.archive).toArray(), []) ?? [];
 
   return (
     <div className="ecran conteneur">
       <h1 className="titre-h1">Calendriers</h1>
       <div className="liste-simple">
-        {calendriers.length === 0 && <div className="texte-att">Aucun calendrier. Ouvre une fiche de planète pour en créer un.</div>}
+        {calendriers.length === 0 && <div className="texte-att">Aucun calendrier. Ouvre la fiche d'un lieu à la racine pour en créer un.</div>}
         {calendriers.map((c) => {
-          const planete = planetes.find((p) => p.id === c.planeteId);
-          return <LigneCalendrier key={c.id} calendrierId={c.id} nomPlanete={planete?.nom ?? "?"} />;
+          const racine = racines.find((p) => p.id === c.planeteId);
+          return <LigneCalendrier key={c.id} calendrierId={c.id} nomRacine={racine?.nom ?? "?"} />;
         })}
       </div>
     </div>
   );
 }
 
-function LigneCalendrier({ calendrierId, nomPlanete }: { calendrierId: string; nomPlanete: string }) {
+function LigneCalendrier({ calendrierId, nomRacine }: { calendrierId: string; nomRacine: string }) {
   const cal = useLiveQuery(() => db.calendriers.get(calendrierId), [calendrierId]);
   const [nomEre, setNomEre] = useState(cal?.nomEre ?? "An");
   const [joursParAn, setJoursParAn] = useState(cal?.joursParAn ?? 480);
@@ -36,7 +36,7 @@ function LigneCalendrier({ calendrierId, nomPlanete }: { calendrierId: string; n
 
   return (
     <div className="carte-ui">
-      <div className="titre-h2">{nomPlanete}</div>
+      <div className="titre-h2">{nomRacine}</div>
       <div className="grille-2" style={{ marginBottom: 8 }}>
         <input className="champ" placeholder="Nom de l'ère" value={nomEre} onChange={(e) => setNomEre(e.target.value)} />
         <input className="champ" type="number" value={joursParAn} onChange={(e) => setJoursParAn(Number(e.target.value))} />
