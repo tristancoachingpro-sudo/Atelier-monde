@@ -62,11 +62,28 @@ export default function TiroirGauche({ onFermer }: { onFermer: () => void }) {
           ))}
         </div>
 
-        <div className="titre-h2">Arcs en cours</div>
+        <div
+          className="titre-h2"
+          style={{ cursor: "pointer" }}
+          onClick={() => {
+            navigate("/arcs");
+            onFermer();
+          }}
+        >
+          Arcs en cours
+        </div>
         <div className="liste-simple" style={{ marginBottom: 20 }}>
           {arcs.length === 0 && <div className="texte-att">Aucun arc en cours.</div>}
           {arcs.map((a) => (
-            <div key={a.id} className="arbre-noeud">
+            <div
+              key={a.id}
+              className="arbre-noeud"
+              style={{ cursor: "pointer" }}
+              onClick={() => {
+                navigate("/arcs");
+                onFermer();
+              }}
+            >
               {a.titre}
             </div>
           ))}

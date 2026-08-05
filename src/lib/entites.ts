@@ -57,6 +57,37 @@ export async function ajouterRevisionChamp(
   });
 }
 
+/** Corrige une révision existante (texte et/ou date) : une faute de frappe ne doit pas rester un
+ * artefact permanent et ineffaçable. */
+export async function modifierRevision(
+  entiteId: string,
+  cle: string,
+  index: number,
+  texte: string,
+  depuisDate?: Entite["dateApparition"],
+): Promise<void> {
+  const entite = await db.entites.get(entiteId);
+  const champ = entite?.champs[cle];
+  if (!champ || !champ.revisions[index]) return;
+  const revisions = [...champ.revisions];
+  revisions[index] = { texte, depuisDate };
+  await db.entites.update(entiteId, {
+    champs: { ...entite.champs, [cle]: { revisions } },
+    modifieLe: maintenant(),
+  });
+}
+
+export async function supprimerRevision(entiteId: string, cle: string, index: number): Promise<void> {
+  const entite = await db.entites.get(entiteId);
+  const champ = entite?.champs[cle];
+  if (!champ || !champ.revisions[index]) return;
+  const revisions = champ.revisions.filter((_, i) => i !== index);
+  await db.entites.update(entiteId, {
+    champs: { ...entite.champs, [cle]: { revisions } },
+    modifieLe: maintenant(),
+  });
+}
+
 export async function archiverEntite(id: string): Promise<void> {
   await db.entites.update(id, { archive: true, modifieLe: maintenant() });
 }

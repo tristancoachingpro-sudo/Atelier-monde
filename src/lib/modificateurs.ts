@@ -88,3 +88,14 @@ export function palierDe(def: StatDefinition, valeur: number | undefined) {
   if (valeur === undefined) return undefined;
   return palierPourValeur(def, valeur);
 }
+
+/** Aperçu en clair d'un modificateur : le palier qu'il donnerait en partant du palier médian de
+ * l'échelle (un objet n'a pas de valeur propre pour la stat qu'il modifie — c'est toujours celle
+ * du porteur qui se déplace). */
+export function apercuModificateur(def: StatDefinition, deltaPaliers: number): string | undefined {
+  const tries = [...def.paliers].sort((a, b) => a.ordre - b.ordre);
+  if (tries.length === 0) return undefined;
+  const idxMedian = Math.floor((tries.length - 1) / 2);
+  const idxCible = Math.max(0, Math.min(tries.length - 1, idxMedian + deltaPaliers));
+  return tries[idxCible]?.nom;
+}

@@ -1,10 +1,15 @@
 import { useState } from "react";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, Pencil, Trash2 } from "lucide-react";
 import type { ChampRevise } from "@/types/champs";
 import { texteAuDate } from "@/types/champs";
 import type { DateJeu } from "@/types/temps";
+import { formaterDate } from "@/lib/calendrier";
+import { modifierRevision, supprimerRevision } from "@/lib/entites";
+import SelecteurDateJeu from "@/components/temps/SelecteurDateJeu";
 
 interface Props {
+  entiteId: string;
+  cle: string;
   label: string;
   champ: ChampRevise | undefined;
   dateAffichage?: DateJeu;
@@ -12,21 +17,83 @@ interface Props {
   repliable?: boolean;
 }
 
-export default function ChampReviseur({ label, champ, dateAffichage, onAjouterRevision, repliable }: Props) {
+function LigneRevision({
+  entiteId,
+  cle,
+  index,
+  texte,
+  depuisDate,
+}: {
+  entiteId: string;
+  cle: string;
+  index: number;
+  texte: string;
+  depuisDate?: DateJeu;
+}) {
+  const [edition, setEdition] = useState(false);
+  const [texteEdit, setTexteEdit] = useState(texte);
+  const [dateEdit, setDateEdit] = useState<DateJeu | undefined>(depuisDate);
+
+  async function enregistrer() {
+    await modifierRevision(entiteId, cle, index, texteEdit, dateEdit);
+    setEdition(false);
+  }
+
+  async function supprimer() {
+    if (!confirm("Supprimer cette révision ? Cette action est irréversible.")) return;
+    await supprimerRevision(entiteId, cle, index);
+  }
+
+  if (edition) {
+    return (
+      <div className="carte-ui" style={{ marginBottom: 8 }}>
+        <textarea className="champ" rows={3} value={texteEdit} onChange={(e) => setTexteEdit(e.target.value)} style={{ marginBottom: 8 }} />
+        <SelecteurDateJeu valeur={dateEdit} onChange={setDateEdit} />
+        <div className="ligne-entre" style={{ marginTop: 8 }}>
+          <button className="bouton" onClick={() => setEdition(false)}>
+            Annuler
+          </button>
+          <button className="bouton bouton-accent" onClick={enregistrer}>
+            Enregistrer
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="ligne-entre" style={{ alignItems: "flex-start", marginBottom: 8, gap: 8 }}>
+      <div style={{ minWidth: 0 }}>
+        <div className="texte-att">{depuisDate ? formaterDate(undefined, depuisDate) : "depuis toujours"}</div>
+        <div style={{ whiteSpace: "pre-wrap" }}>{texte}</div>
+      </div>
+      <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
+        <button className="bouton-icone" style={{ width: 28, height: 28 }} onClick={() => setEdition(true)} aria-label="Modifier">
+          <Pencil size={13} strokeWidth={1.75} />
+        </button>
+        <button className="bouton-icone" style={{ width: 28, height: 28 }} onClick={supprimer} aria-label="Supprimer">
+          <Trash2 size={13} strokeWidth={1.75} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function ChampReviseur({ entiteId, cle, label, champ, dateAffichage, onAjouterRevision, repliable }: Props) {
   const [ouvert, setOuvert] = useState(!repliable);
   const [edition, setEdition] = useState(false);
   const [texte, setTexte] = useState("");
-  const [dater, setDater] = useState(false);
-  const [an, setAn] = useState(0);
-  const [jour, setJour] = useState(1);
+  const [dateNouvelle, setDateNouvelle] = useState<DateJeu | undefined>(undefined);
+  const [historiqueOuvert, setHistoriqueOuvert] = useState(false);
 
   const valeurActuelle = texteAuDate(champ, dateAffichage);
+  const nbRevisions = champ?.revisions.length ?? 0;
 
   function valider() {
-    onAjouterRevision(texte, dater ? { an, jour } : undefined);
+    onAjouterRevision(texte, dateNouvelle);
     setTexte("");
     setEdition(false);
-    setDater(false);
+    setDateNouvelle(undefined);
   }
 
   return (
@@ -49,19 +116,9 @@ export default function ChampReviseur({ label, champ, dateAffichage, onAjouterRe
                 autoFocus
                 value={texte}
                 onChange={(e) => setTexte(e.target.value)}
+                style={{ marginBottom: 8 }}
               />
-              <div className="ligne-entre" style={{ marginTop: 6 }}>
-                <label style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <input type="checkbox" checked={dater} onChange={(e) => setDater(e.target.checked)} />
-                  <span className="texte-att">à partir de quelle date ?</span>
-                </label>
-              </div>
-              {dater && (
-                <div className="grille-2" style={{ marginTop: 6 }}>
-                  <input className="champ" type="number" placeholder="An" value={an} onChange={(e) => setAn(Number(e.target.value))} />
-                  <input className="champ" type="number" placeholder="Jour" value={jour} onChange={(e) => setJour(Number(e.target.value))} />
-                </div>
-              )}
+              <SelecteurDateJeu valeur={dateNouvelle} onChange={setDateNouvelle} label="À partir de quelle date ?" />
               <div className="ligne-entre" style={{ marginTop: 8 }}>
                 <button className="bouton" onClick={() => setEdition(false)}>
                   Annuler
@@ -70,6 +127,26 @@ export default function ChampReviseur({ label, champ, dateAffichage, onAjouterRe
                   Enregistrer
                 </button>
               </div>
+            </div>
+          )}
+
+          {nbRevisions > 0 && (
+            <div style={{ marginTop: 8 }}>
+              <div
+                className="texte-att"
+                style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 4 }}
+                onClick={() => setHistoriqueOuvert((o) => !o)}
+              >
+                {historiqueOuvert ? <ChevronDown size={13} strokeWidth={1.75} /> : <ChevronRight size={13} strokeWidth={1.75} />}
+                Historique ({nbRevisions})
+              </div>
+              {historiqueOuvert && (
+                <div style={{ marginTop: 8 }}>
+                  {champ!.revisions.map((r, i) => (
+                    <LigneRevision key={i} entiteId={entiteId} cle={cle} index={i} texte={r.texte} depuisDate={r.depuisDate} />
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </>

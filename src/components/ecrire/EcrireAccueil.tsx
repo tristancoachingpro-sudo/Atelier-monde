@@ -115,10 +115,17 @@ export default function EcrireAccueil() {
 
           {arcs.length > 0 && (
             <>
-              <div className="titre-h2">Arcs en cours</div>
+              <div className="ligne-entre">
+                <div className="titre-h2" style={{ margin: 0 }}>
+                  Arcs en cours
+                </div>
+                <button className="bouton" style={{ fontSize: "0.8rem" }} onClick={() => navigate("/arcs")}>
+                  Gérer les arcs
+                </button>
+              </div>
               <div className="liste-simple">
                 {arcs.map((a) => (
-                  <div key={a.id} className="carte-ui">
+                  <div key={a.id} className="carte-ui" style={{ cursor: "pointer" }} onClick={() => navigate("/arcs")}>
                     {a.titre}
                   </div>
                 ))}

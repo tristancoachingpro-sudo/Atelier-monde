@@ -1,9 +1,14 @@
-import { useEffect, useRef } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { EditorState } from "@codemirror/state";
 import { EditorView, keymap, placeholder as placeholderExt } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { markdown } from "@codemirror/lang-markdown";
 import { creerExtensionLiens, type CibleLien } from "@/editor/liensExtension";
+
+export interface EditeurTexteHandle {
+  /** insère du texte à la position du curseur, comme le ferait une frappe clavier */
+  inserer: (texte: string) => void;
+}
 
 interface Props {
   valeur: string;
@@ -31,15 +36,10 @@ const themeEditeur = EditorView.theme({
   },
 });
 
-export default function EditeurTexte({
-  valeur,
-  onChange,
-  onLienChoisi,
-  placeholder,
-  autoFocus,
-  texteCourantId,
-  sceneCouranteId,
-}: Props) {
+const EditeurTexte = forwardRef<EditeurTexteHandle, Props>(function EditeurTexte(
+  { valeur, onChange, onLienChoisi, placeholder, autoFocus, texteCourantId, sceneCouranteId },
+  ref,
+) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
@@ -87,5 +87,21 @@ export default function EditeurTexte({
     }
   }, [valeur]);
 
+  useImperativeHandle(
+    ref,
+    () => ({
+      inserer(texte: string) {
+        const view = viewRef.current;
+        if (!view) return;
+        const { from, to } = view.state.selection.main;
+        view.dispatch({ changes: { from, to, insert: texte }, selection: { anchor: from + texte.length } });
+        view.focus();
+      },
+    }),
+    [],
+  );
+
   return <div ref={hostRef} className="editeur-texte" />;
-}
+});
+
+export default EditeurTexte;

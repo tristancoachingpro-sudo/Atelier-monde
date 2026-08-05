@@ -6,7 +6,10 @@ import type { Presence } from "@/types/scenes";
 import type { DateJeu } from "@/types/temps";
 import { genId, maintenant } from "@/lib/id";
 import { controlerApplicationRetroactive } from "@/lib/controles";
+import { ajouterJours } from "@/lib/etats";
 import { normaliser } from "@/lib/normaliser";
+import { formaterDate } from "@/lib/calendrier";
+import SelecteurDateJeu from "@/components/temps/SelecteurDateJeu";
 import type { Refus } from "@/types/refus";
 
 interface Props {
@@ -22,6 +25,8 @@ export default function ZoneConsequences({ sceneId, segmentOrdre, lieuId, date, 
   const [etatDefId, setEtatDefId] = useState("");
   const [cibleId, setCibleId] = useState("");
   const [rechercheCible, setRechercheCible] = useState("");
+  const [note, setNote] = useState("");
+  const [dateFin, setDateFin] = useState<DateJeu | undefined>(undefined);
 
   const defs = useLiveQuery(() => db.etatDefinitions.filter((d) => !d.archive).toArray(), []) ?? [];
   const appliques = useLiveQuery(
@@ -38,6 +43,10 @@ export default function ZoneConsequences({ sceneId, segmentOrdre, lieuId, date, 
   ];
   const qCible = normaliser(rechercheCible);
   const ciblesFiltrees = qCible ? ciblesPossibles.filter((c) => normaliser(c.nom).includes(qCible)) : ciblesPossibles;
+
+  const defChoisie = defs.find((d) => d.id === etatDefId);
+  const suggestionFin =
+    defChoisie?.dureeParDefaut && date && !dateFin ? ajouterJours(undefined, date, defChoisie.dureeParDefaut) : undefined;
 
   async function ajouter() {
     if (!etatDefId || !cibleId || !date) return;
@@ -57,13 +66,16 @@ export default function ZoneConsequences({ sceneId, segmentOrdre, lieuId, date, 
       sceneId,
       segmentOrdre,
       dateDebut: date,
-      note: undefined,
+      dateFin: dateFin ?? suggestionFin,
+      note: note.trim() || undefined,
       actif: true,
       creeLe: maintenant(),
     });
     setEtatDefId("");
     setCibleId("");
     setRechercheCible("");
+    setNote("");
+    setDateFin(undefined);
   }
 
   async function supprimer(id: string) {
@@ -139,6 +151,27 @@ export default function ZoneConsequences({ sceneId, segmentOrdre, lieuId, date, 
           Ajouter
         </button>
       </div>
+
+      {etatDefId && (
+        <div style={{ marginTop: 8 }}>
+          <input
+            className="champ"
+            placeholder="Note (optionnelle)"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            style={{ marginBottom: 6 }}
+          />
+          <SelecteurDateJeu valeur={dateFin} onChange={setDateFin} label="Fin (optionnelle)" />
+          {suggestionFin && (
+            <div className="texte-att" style={{ marginTop: 4 }}>
+              Suggestion (durée par défaut) : {formaterDate(undefined, suggestionFin)}{" "}
+              <button className="bouton" style={{ marginLeft: 4 }} onClick={() => setDateFin(suggestionFin)}>
+                Utiliser
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

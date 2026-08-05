@@ -1,17 +1,20 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { CalendarDays, MoreHorizontal, Star } from "lucide-react";
+import { CalendarDays, MoreHorizontal, Star, X } from "lucide-react";
 import { db } from "@/db/db";
 import { mettreAJourEntite } from "@/lib/entites";
 import MenuEntite from "@/components/entite/MenuEntite";
 import type { DateJeu } from "@/types/temps";
+import SelecteurDateJeu from "@/components/temps/SelecteurDateJeu";
 import SectionsFiche from "./SectionsFiche";
 import StatsSection from "./StatsSection";
 import TextesSection from "./TextesSection";
 import RelationsSection from "./RelationsSection";
 import BacklinksSection from "./BacklinksSection";
 import EtatActuelSection from "./EtatActuelSection";
+import EtatsAppliquesSection from "./EtatsAppliquesSection";
+import ModificateursSection from "./ModificateursSection";
 import SectionLieu from "./SectionLieu";
 import { useTypesEntite } from "@/hooks/useTypesEntite";
 import { ID_MONDE } from "@/lib/monde";
@@ -24,10 +27,23 @@ export default function Fiche() {
   const [dateAffichage, setDateAffichage] = useState<DateJeu | undefined>();
   const [editionNom, setEditionNom] = useState(false);
   const [menuOuvert, setMenuOuvert] = useState(false);
+  const [nouvelAlias, setNouvelAlias] = useState("");
 
   if (!entite) return null;
 
   const estMonde = entite.id === ID_MONDE;
+
+  function ajouterAlias() {
+    const propre = nouvelAlias.trim();
+    if (!propre || !entite || entite.alias.includes(propre)) return;
+    mettreAJourEntite(entite.id, { alias: [...entite.alias, propre] });
+    setNouvelAlias("");
+  }
+
+  function retirerAlias(a: string) {
+    if (!entite) return;
+    mettreAJourEntite(entite.id, { alias: entite.alias.filter((x) => x !== a) });
+  }
 
   return (
     <div className="ecran conteneur">
@@ -73,27 +89,50 @@ export default function Fiche() {
         </h1>
       )}
 
+      {!estMonde && !dateAffichage && (
+        <div style={{ marginBottom: 16 }}>
+          <div className="texte-att" style={{ marginBottom: 4 }}>
+            Autres noms
+          </div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
+            {entite.alias.map((a) => (
+              <span key={a} className="pastille">
+                {a}
+                <X size={12} strokeWidth={1.75} style={{ cursor: "pointer" }} onClick={() => retirerAlias(a)} />
+              </span>
+            ))}
+          </div>
+          <input
+            className="champ"
+            placeholder="Ajouter un autre nom…"
+            value={nouvelAlias}
+            onChange={(e) => setNouvelAlias(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && ajouterAlias()}
+          />
+          <div className="texte-att" style={{ marginTop: 4, fontSize: "0.8rem" }}>
+            Ces noms permettent de retrouver l'entité dans la recherche et de la lier dans un texte.
+          </div>
+        </div>
+      )}
+
+      {!estMonde && !dateAffichage && (
+        <div className="carte-ui" style={{ marginBottom: 16 }}>
+          <SelecteurDateJeu
+            valeur={entite.dateApparition}
+            onChange={(v) => mettreAJourEntite(entite.id, { dateApparition: v })}
+            label="Apparaît à partir de"
+          />
+        </div>
+      )}
+
       {dateAffichage && (
         <div className="carte-ui" style={{ marginBottom: 16 }}>
-          <div className="texte-att" style={{ marginBottom: 6 }}>
-            Voir la fiche telle qu'elle était à :
-          </div>
-          <div className="grille-2">
-            <input
-              className="champ"
-              type="number"
-              placeholder="An"
-              value={dateAffichage.an}
-              onChange={(e) => setDateAffichage({ ...dateAffichage, an: Number(e.target.value) })}
-            />
-            <input
-              className="champ"
-              type="number"
-              placeholder="Jour"
-              value={dateAffichage.jour}
-              onChange={(e) => setDateAffichage({ ...dateAffichage, jour: Number(e.target.value) })}
-            />
-          </div>
+          <SelecteurDateJeu
+            valeur={dateAffichage}
+            onChange={(v) => setDateAffichage(v ?? { an: 0, jour: 1 })}
+            label="Voir la fiche telle qu'elle était à :"
+            effacable={false}
+          />
         </div>
       )}
 
@@ -104,6 +143,8 @@ export default function Fiche() {
       <SectionsFiche entite={entite} dateAffichage={dateAffichage} />
 
       {!dateAffichage && <StatsSection entite={entite} />}
+      {!dateAffichage && <ModificateursSection entite={entite} />}
+      {!dateAffichage && <EtatsAppliquesSection entite={entite} />}
       {!dateAffichage && <TextesSection entite={entite} />}
       {!dateAffichage && <RelationsSection entiteId={entite.id} />}
       {!dateAffichage && <BacklinksSection entiteId={entite.id} />}

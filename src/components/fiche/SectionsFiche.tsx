@@ -67,6 +67,8 @@ export default function SectionsFiche({ entite, dateAffichage }: { entite: Entit
       {sections.map((s) => (
         <div key={s.cle} style={{ position: "relative" }}>
           <ChampReviseur
+            entiteId={entite.id}
+            cle={s.cle}
             label={s.nom}
             champ={entite.champs[s.cle]}
             dateAffichage={dateAffichage}
