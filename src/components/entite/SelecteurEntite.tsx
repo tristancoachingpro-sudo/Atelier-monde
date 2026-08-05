@@ -224,7 +224,15 @@ export default function SelecteurEntite({
                 onClick={() => choisir(e)}
               >
                 <span style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
-                  <IconeType type={e.type} size={15} />
+                  {e.imageDataUrl ? (
+                    <img
+                      src={e.imageDataUrl}
+                      alt=""
+                      style={{ width: 24, height: 24, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
+                    />
+                  ) : (
+                    <IconeType type={e.type} size={15} />
+                  )}
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{e.nom}</span>
                 </span>
                 <span className="texte-att">{labelDe(e.type)}</span>

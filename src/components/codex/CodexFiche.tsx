@@ -70,6 +70,13 @@ export default function CodexFiche() {
           <ArrowLeft size={15} strokeWidth={1.75} />
           Codex
         </button>
+        {entite.imageDataUrl && (
+          <img
+            src={entite.imageDataUrl}
+            alt=""
+            style={{ width: "100%", maxHeight: 320, objectFit: "cover", borderRadius: 12, marginBottom: 12 }}
+          />
+        )}
         <div className="texte-att">{labelDe(entite.type)}</div>
         <h1 style={{ fontFamily: ambiance.policeTitre, fontSize: "1.8rem", marginBottom: 16, color: ambiance.couleurAccent }}>{entite.nom}</h1>
 

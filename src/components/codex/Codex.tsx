@@ -107,6 +107,13 @@ export default function Codex() {
               onClic={() => navigate(`/codex/${e.id}`)}
             >
               <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                {e.imageDataUrl && (
+                  <img
+                    src={e.imageDataUrl}
+                    alt=""
+                    style={{ width: 40, height: 40, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
+                  />
+                )}
                 {e.epingle && <Star size={13} fill="var(--accent)" color="var(--accent)" />}
                 {e.nom}
               </span>

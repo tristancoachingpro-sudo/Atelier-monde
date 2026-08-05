@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { CalendarDays, MoreHorizontal, Star, X } from "lucide-react";
+import { CalendarDays, ImagePlus, MoreHorizontal, Star, X } from "lucide-react";
 import { db } from "@/db/db";
 import { mettreAJourEntite, tagsConnus } from "@/lib/entites";
+import { redimensionnerImage } from "@/lib/image";
 import MenuEntite from "@/components/entite/MenuEntite";
 import type { DateJeu } from "@/types/temps";
 import SelecteurDateJeu from "@/components/temps/SelecteurDateJeu";
@@ -30,6 +31,7 @@ export default function Fiche() {
   const [nouvelAlias, setNouvelAlias] = useState("");
   const [nouveauTag, setNouveauTag] = useState("");
   const tagsSuggeres = useLiveQuery(() => tagsConnus(), []) ?? [];
+  const fileImageRef = useRef<HTMLInputElement>(null);
 
   if (!entite) return null;
 
@@ -59,6 +61,19 @@ export default function Fiche() {
     mettreAJourEntite(entite.id, { tags: (entite.tags ?? []).filter((x) => x !== t) });
   }
 
+  async function onChoisirImage(e: React.ChangeEvent<HTMLInputElement>) {
+    const fichier = e.target.files?.[0];
+    e.target.value = "";
+    if (!fichier || !entite) return;
+    const dataUrl = await redimensionnerImage(fichier);
+    mettreAJourEntite(entite.id, { imageDataUrl: dataUrl });
+  }
+
+  function retirerImage() {
+    if (!entite) return;
+    mettreAJourEntite(entite.id, { imageDataUrl: undefined });
+  }
+
   return (
     <div className="ecran conteneur">
       <div className="ligne-entre" style={{ marginBottom: 4 }}>
@@ -85,6 +100,34 @@ export default function Fiche() {
           )}
         </div>
       </div>
+
+      {!estMonde && (
+        <div style={{ marginBottom: 8 }}>
+          {entite.imageDataUrl ? (
+            <div style={{ position: "relative", display: "inline-block" }}>
+              <img
+                src={entite.imageDataUrl}
+                alt=""
+                style={{ width: 96, height: 96, borderRadius: 12, objectFit: "cover" }}
+              />
+              <button
+                className="bouton-icone"
+                style={{ position: "absolute", top: -8, right: -8, width: 26, height: 26 }}
+                onClick={retirerImage}
+                aria-label="Retirer l'image"
+              >
+                <X size={13} strokeWidth={1.75} />
+              </button>
+            </div>
+          ) : (
+            <button className="bouton" onClick={() => fileImageRef.current?.click()}>
+              <ImagePlus size={15} strokeWidth={1.75} />
+              Ajouter une image
+            </button>
+          )}
+          <input ref={fileImageRef} type="file" accept="image/*" hidden onChange={onChoisirImage} />
+        </div>
+      )}
 
       {editionNom ? (
         <input
